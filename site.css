@@ -1,0 +1,45 @@
+/* Brush Bliss mockups: shared look ("one night": dark sky at the top of every page, morning at the bottom) */
+:root{--night:#070b26;--ink:#0a1030;--gilt:#e6c67d;--paper:#f7efe2;--moon:#dfe6ff;--dim:#9aa6d6;--plum:#2b1838;
+  --serif:"Fraunces",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--night)}
+body{font-family:var(--sans);color:var(--moon);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
+.sky{position:relative;overflow:hidden;background:linear-gradient(180deg,#060920 0,#0a1030 420px,#0a1030 100%);padding-bottom:70px}
+#stars{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0}
+.sky>*:not(svg){position:relative;z-index:2}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0}
+.mark img{width:150px}
+.top nav{display:flex;gap:22px;align-items:center;font-size:16px}
+.top nav .wide{display:none}
+.bag svg{width:20px;height:20px;display:block}
+.back{display:inline-block;margin:18px 20px 0;font-size:16px;font-weight:600;color:var(--gilt);padding:9px 18px 10px 14px;background:rgba(230,198,125,.12);border-radius:40% 60% 55% 45% / 60% 50% 50% 40%}
+h1{font-family:var(--serif);font-weight:300;font-size:48px;line-height:1.02;letter-spacing:-.022em;font-variation-settings:"SOFT" 100,"opsz" 144}
+h2{font-family:var(--serif);font-weight:300;font-size:32px;line-height:1.08;letter-spacing:-.018em;font-variation-settings:"SOFT" 100,"opsz" 144}
+.lede{font-size:17.5px;line-height:1.55;color:#c5cdf0;margin-top:12px;max-width:21em}
+.pad{padding:0 20px}
+.piece img{width:100%;border-radius:1.5px;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 18px 50px rgba(0,0,0,.55),0 0 90px var(--glow,rgba(120,150,255,.22))}
+.piece figcaption{margin-top:13px;font-size:15.5px;line-height:1.45;color:#b4bfe8}
+.piece figcaption b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.2;color:var(--moon);font-variation-settings:"SOFT" 60,"opsz" 40;margin-bottom:4px}
+.price{color:var(--gilt);font-weight:600;margin-left:8px}
+.go{display:inline-block;font-weight:600;font-size:17px;color:#1a1230;padding:15px 34px 16px;background:linear-gradient(100deg,#f3dc9f,#e0b765 55%,#f0cf8a);border-radius:58% 42% 55% 45% / 62% 48% 52% 38%;box-shadow:0 8px 30px rgba(230,198,125,.28)}
+.all{display:inline-block;font-family:var(--serif);font-size:21px;color:var(--gilt);border-bottom:1px solid rgba(230,198,125,.55);padding-bottom:3px;font-variation-settings:"SOFT" 80}
+/* every page ends in morning */
+.sunrise{height:300px;margin-top:70px;background:linear-gradient(180deg,rgba(10,16,48,0) 0,#141d58 18%,#27296f 34%,#4b2f72 50%,#8d4873 66%,#cf7a63 80%,#f0a35c 91%,#f6c58c 100%)}
+.sky.ends{padding-bottom:0}
+.morning{background:linear-gradient(180deg,#f6c58c 0,#f8dcb9 70px,var(--paper) 150px);color:#3a2440;padding:34px 20px 46px}
+.morning .write{font-family:var(--serif);font-size:24px;font-weight:300;line-height:1.25;font-variation-settings:"SOFT" 100}
+.morning .write a{border-bottom:1px solid rgba(58,36,64,.4)}
+.morning ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:26px;font-size:15px;color:#5a4560}
+.morning .fine{margin-top:28px;font-size:13px;color:#8a7790}
+
+@media (min-width:1000px){
+  .top{padding:26px 72px 0}.mark img{width:230px}
+  .top nav{gap:44px}.top nav .wide{display:inline}.top nav .menu{display:none}
+  h1{font-size:88px}h2{font-size:52px}
+  .lede{font-size:20px}
+  .back{margin:26px 112px 0;font-size:17px}
+  .piece figcaption{font-size:16px}.piece figcaption b{font-size:23px}
+  .sunrise{height:380px;margin-top:110px}
+  .morning{padding:50px 112px 70px}.morning .write{font-size:32px}.morning ul{font-size:16px}
+}
