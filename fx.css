@@ -1,0 +1,52 @@
+/* Brush Bliss: depth, texture and movement for the inner pages (paintings, one painting, yoga mats, the painter) */
+#fxsky{position:fixed!important;inset:0;width:100%;height:100%;z-index:0!important;pointer-events:none}
+#stars{display:none}
+#fxgrain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.2;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E")}
+#fxdust{position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none}
+
+/* wordmark as an object */
+.mark{display:block;perspective:600px}
+.mark span{display:block;position:relative;transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(230,198,125,.28))}
+.mark span i{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(105deg,transparent 38%,rgba(255,250,225,.85) 50%,transparent 62%);background-size:300% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+
+/* a painting becomes a sheet of paper with thickness, sheen and a shadow */
+.o3{position:relative;perspective:900px}
+.o3:before{content:"";position:absolute;inset:-18%;z-index:-2;border-radius:50%;background:radial-gradient(closest-side,var(--glow,rgba(120,150,255,.3)),transparent);pointer-events:none}
+.o3 .sheet{position:relative;transform-style:preserve-3d;will-change:transform;border-radius:2px;touch-action:pan-y;cursor:grab;
+  box-shadow:1px 1px 0 #e9e2d2,2px 2px 0 #ddd5c3,3px 3px 0 #cfc6b2,4px 4px 0 #bfb59f}
+.o3 .sheet img{box-shadow:none!important;border-radius:2px}
+.o3 .sheet:after{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none;opacity:.3;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4 .5' numOctaves='2' seed='6'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.2 -.1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23c)'/%3E%3C/svg%3E")}
+.o3 .sheen{position:absolute;inset:0;border-radius:2px;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 30%,rgba(255,248,225,.34) 47%,rgba(255,255,255,.08) 54%,transparent 68%);background-size:260% 260%}
+.o3 .cast{position:absolute;left:6%;right:6%;top:10%;bottom:-4%;background:rgba(0,0,0,.6);filter:blur(22px);border-radius:8px;z-index:-1;will-change:transform}
+body[data-mood=day] .o3 .cast,.morning .o3 .cast,.dawn .o3 .cast{background:rgba(90,50,60,.38)}
+.orbit{position:absolute;left:-14%;right:-14%;top:16%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(230,198,125,.42);z-index:-1;pointer-events:none;will-change:transform}
+.orbit i{position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;background:#f3dc9f;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+.orbit.b{left:-26%;right:-26%;top:6%;border-color:rgba(160,180,255,.22)}
+
+/* gold-foil headings on the dark pages */
+.foil{background:linear-gradient(100deg,#c79a45 0,#f8e7ad 20%,#d7ab57 38%,#fff5cf 50%,#c9993f 64%,#f3d98f 82%,#b88732 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(70,45,5,.7)) drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+
+/* one painting: it sits in a real mat that you can switch */
+.show .o3 .sheet{padding:8.5%;background:var(--matc,#101014);transition:background .25s}
+.show .o3 .sheet img{outline:1px solid rgba(255,255,255,.28);box-shadow:0 2px 7px rgba(0,0,0,.65)!important}
+.pick div{cursor:pointer}
+.go{position:relative;overflow:hidden}
+.go:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:var(--shine,-60%);background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg)}
+
+/* yoga mats: they unroll, hang and sway; tap one to bring it forward */
+.stand{perspective:1100px}
+.mat3{position:relative;flex:0 0 auto;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform;cursor:pointer}
+.mat3 .cloth{position:relative;overflow:hidden;border-radius:9px 9px 4px 4px}
+.mat3 .cloth:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.1) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.22));mix-blend-mode:multiply;pointer-events:none}
+.mat3 .roll{position:absolute;left:-4px;right:-4px;height:20px;border-radius:10px;top:0;will-change:transform;background:linear-gradient(180deg,#f7f1e4 0,#cfc6b2 18%,#8c8372 52%,#b8ae99 78%,#e7dfcd 100%);box-shadow:0 10px 16px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.25)}
+.fxhills{position:absolute!important;left:0;right:0;bottom:0;height:270px;z-index:0!important;pointer-events:none;overflow:hidden}
+.fxhills svg{position:absolute;left:-6%;bottom:0;width:112%;height:100%;will-change:transform}
+.fxsun{position:absolute;left:50%;bottom:0;width:260px;height:260px;margin-left:-40px;border-radius:50%;will-change:transform;background:radial-gradient(circle,#fff6d8 0,#ffd98a 26%,rgba(255,170,90,.55) 46%,rgba(255,140,90,0) 70%)}
+.fxrays{position:absolute;left:50%;bottom:0;width:700px;height:700px;margin-left:-260px;margin-bottom:-220px;border-radius:50%;will-change:transform;background:repeating-conic-gradient(from 0deg,rgba(255,228,165,.22) 0 5deg,rgba(255,228,165,0) 5deg 15deg);-webkit-mask-image:radial-gradient(closest-side,#000 16%,transparent 80%);mask-image:radial-gradient(closest-side,#000 16%,transparent 80%)}
+
+/* the painter: her picture is a print you can turn; the sun turns behind the title; seeds drift by */
+.photo{will-change:transform;touch-action:pan-y;cursor:grab}
+.photo .sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 30%,rgba(255,248,225,.42) 47%,rgba(255,255,255,.1) 54%,transparent 68%);background-size:260% 260%}
+.pagesun{position:absolute!important;left:50%;top:-40px;width:760px;height:760px;margin-left:-250px;z-index:0!important;pointer-events:none;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,240,200,.26) 0 5deg,rgba(255,240,200,0) 5deg 15deg);-webkit-mask-image:radial-gradient(closest-side,#000 12%,transparent 72%);mask-image:radial-gradient(closest-side,#000 12%,transparent 72%);will-change:transform}
+#fxseeds{position:absolute!important;left:0;top:0;width:100%;height:900px;z-index:1!important;pointer-events:none}
