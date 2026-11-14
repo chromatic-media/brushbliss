@@ -25,7 +25,7 @@ body[data-mood=day] .o3 .cast,.morning .o3 .cast,.dawn .o3 .cast{background:rgba
 .orbit.b{left:-26%;right:-26%;top:6%;border-color:rgba(160,180,255,.22)}
 
 /* gold-foil headings on the dark pages */
-.foil{background:linear-gradient(100deg,#c79a45 0,#f8e7ad 20%,#d7ab57 38%,#fff5cf 50%,#c9993f 64%,#f3d98f 82%,#b88732 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(70,45,5,.7)) drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.foil{background:linear-gradient(100deg,#c79a45 0,#f8e7ad 20%,#d7ab57 38%,#fff5cf 50%,#c9993f 64%,#f3d98f 82%,#b88732 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(70,45,5,.7)) drop-shadow(0 8px 16px rgba(0,0,0,.5));padding:.08em .06em .24em 0;margin-bottom:-.16em}
 
 /* one painting: it sits in a real mat that you can switch */
 .show .o3 .sheet{padding:8.5%;background:var(--matc,#101014);transition:background .25s}
@@ -53,3 +53,11 @@ body[data-mood=day] .o3 .cast,.morning .o3 .cast,.dawn .o3 .cast{background:rgba
 
 .piece .o3+figcaption{margin-top:24px}
 .trio .piece .o3+figcaption{margin-top:18px}
+
+/* rooms: what is not in a room is hidden; an empty room says so */
+.piece.out{display:none}
+.roomnote{display:none;margin:44px 20px 0;max-width:22em}
+.roomnote.on{display:block}
+.roomnote p{font-size:17.5px;line-height:1.5;color:#c5cdf0;margin-bottom:22px}
+.next{cursor:pointer}
+@media (min-width:1000px){.roomnote{margin:70px 112px 0}.roomnote p{font-size:20px}}

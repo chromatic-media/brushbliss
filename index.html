@@ -10,8 +10,9 @@
 <style>
 :root{--gilt:#e6c67d;--paper:#f7efe2;--moon:#dfe6ff;--dim:#b4bfe8;--plum:#2b1838;--serif:"Fraunces",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:#050818}
-body{font-family:var(--sans);color:var(--moon);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{background:#050818;overflow-x:clip}
+body{font-family:var(--sans);color:var(--moon);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
+.hero,.wall,.dawn,.paperwide,footer{overflow-x:clip}
 img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 
 /* the sky behind everything */
@@ -47,7 +48,7 @@ main{position:relative;z-index:2;max-width:520px;margin:0 auto}
 #dust{position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none}
 .sheet:after{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none;opacity:.3;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4 .5' numOctaves='2' seed='6'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.2 -.1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23c)'/%3E%3C/svg%3E")}
 .sheet{touch-action:pan-y;cursor:grab}
-.foil{background:linear-gradient(100deg,#c79a45 0,#f8e7ad 20%,#d7ab57 38%,#fff5cf 50%,#c9993f 64%,#f3d98f 82%,#b88732 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(70,45,5,.7)) drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.foil{background:linear-gradient(100deg,#c79a45 0,#f8e7ad 20%,#d7ab57 38%,#fff5cf 50%,#c9993f 64%,#f3d98f 82%,#b88732 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(70,45,5,.7)) drop-shadow(0 8px 16px rgba(0,0,0,.5));padding:.08em .06em .24em 0;margin-bottom:-.16em}
 #rays{position:absolute;left:50%;bottom:0;width:700px;height:700px;margin-left:-260px;margin-bottom:-220px;border-radius:50%;z-index:0;pointer-events:none;will-change:transform;background:repeating-conic-gradient(from 0deg,rgba(255,228,165,.22) 0 5deg,rgba(255,228,165,0) 5deg 15deg);-webkit-mask-image:radial-gradient(closest-side,#000 16%,transparent 80%);mask-image:radial-gradient(closest-side,#000 16%,transparent 80%)}
 .mat{transform-origin:50% 0}
 .cast{position:absolute;left:6%;right:6%;top:10%;bottom:-4%;background:rgba(0,0,0,.6);filter:blur(22px);border-radius:8px;z-index:-1;will-change:transform}
@@ -62,7 +63,7 @@ figcaption b{display:block;font-family:var(--serif);font-weight:400;font-size:21
 .hero #moon{position:absolute;z-index:0}
 .hero .obj{width:76%;margin:0 4% 0 auto;--glow:rgba(240,163,92,.34)}
 .hero h1{font-family:var(--serif);font-weight:300;font-size:50px;line-height:1.04;letter-spacing:-.022em;font-variation-settings:"SOFT" 100,"opsz" 144;margin-top:-52px;position:relative;z-index:3;max-width:8.2em;text-shadow:0 2px 30px rgba(5,8,24,.95),0 0 4px rgba(5,8,24,.8)}
-.hero h1 span{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.hero h1 span{display:inline-block;overflow:hidden;vertical-align:top;padding:.12em .04em .26em;margin:-.12em -.04em -.26em}
 .hero h1 span i{display:inline-block;font-style:normal;will-change:transform}
 .lede{font-size:17.5px;line-height:1.55;color:#c9d0f2;margin-top:24px;max-width:21em;position:relative;z-index:3}
 .go{position:relative;display:inline-block;overflow:hidden;margin-top:26px;margin-right:18px;font-weight:600;font-size:16px;color:#1a1230;padding:14px 28px 15px;background:linear-gradient(100deg,#f3dc9f,#d8ab57 55%,#f0cf8a);border-radius:58% 42% 55% 45% / 62% 48% 52% 38%;box-shadow:0 8px 30px rgba(230,198,125,.3),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(120,80,20,.35);z-index:3}
@@ -94,7 +95,7 @@ h2{font-family:var(--serif);font-weight:300;font-size:36px;line-height:1.06;lett
 .mats .words{padding:0 20px;position:relative;z-index:3}
 .mats .words p{font-size:17px;line-height:1.55;color:#dfe2f8;margin-top:14px;max-width:21em}
 .hang{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;padding:44px 22px 0;perspective:1100px}
-.mat{position:relative;flex:0 0 76px;transform-style:preserve-3d;will-change:transform}
+.mat{position:relative;flex:0 0 21.5%;max-width:92px;transform-style:preserve-3d;will-change:transform}
 .mat .cloth{position:relative;overflow:hidden;border-radius:9px 9px 4px 4px;will-change:clip-path;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
 .mat .cloth:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.1) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.22));mix-blend-mode:multiply}
 .mat .roll{position:absolute;left:-4px;right:-4px;height:20px;border-radius:10px;top:0;will-change:transform;
@@ -108,7 +109,7 @@ h2{font-family:var(--serif);font-weight:300;font-size:36px;line-height:1.06;lett
 #sun{position:absolute;left:50%;bottom:0;width:260px;height:260px;margin-left:-40px;border-radius:50%;z-index:0;will-change:transform;
   background:radial-gradient(circle,#fff6d8 0,#ffd98a 26%,rgba(255,170,90,.55) 46%,rgba(255,140,90,0) 70%)}
 .names{position:relative;z-index:3;display:flex;justify-content:space-between;padding:14px 22px 0}
-.names span{flex:0 0 76px;font-size:13.5px;line-height:1.3;color:#fff;text-shadow:0 1px 3px rgba(20,10,40,.95),0 0 12px rgba(20,10,40,.9)}
+.names span{flex:0 0 21.5%;max-width:92px;font-size:13.5px;line-height:1.3;color:#fff;text-shadow:0 1px 3px rgba(20,10,40,.95),0 0 12px rgba(20,10,40,.9)}
 .buy{position:relative;z-index:3;display:flex;align-items:baseline;justify-content:space-between;padding:120px 20px 96px;color:#fff}
 .buy b{font-family:var(--serif);font-weight:400;font-size:30px;font-variation-settings:"SOFT" 80;text-shadow:0 2px 14px rgba(20,10,40,.6)}
 .buy .all{color:#fff;border-color:rgba(255,255,255,.7);text-shadow:0 2px 14px rgba(20,10,40,.6)}
@@ -136,7 +137,7 @@ h2{font-family:var(--serif);font-weight:300;font-size:36px;line-height:1.06;lett
 .meet p{font-size:16px;line-height:1.5;color:#5a4560;margin-top:8px}
 .meet .all{font-size:19px;margin-top:12px}
 footer{position:relative;z-index:2;background:var(--paper);color:#3a2440;padding:20px 20px 46px;max-width:520px;margin:0 auto}
-footer .write{font-family:var(--serif);font-size:24px;font-weight:300;line-height:1.25;font-variation-settings:"SOFT" 100}
+footer .write{overflow-wrap:anywhere;font-family:var(--serif);font-size:clamp(19px,6.1vw,24px);font-weight:300;line-height:1.25;font-variation-settings:"SOFT" 100}
 footer .write a{border-bottom:1px solid rgba(58,36,64,.4)}
 footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:26px;font-size:15px;color:#5a4560}
 footer .fine{margin-top:28px;font-size:13px;color:#8a7790}
@@ -171,8 +172,8 @@ footer .fine{margin-top:28px;font-size:13px;color:#8a7790}
   .wall .all{margin:70px 0 0 0;font-size:27px}
   .mats{padding-top:140px}
   .mats .words{padding:0 112px}
-  .hang{justify-content:center;gap:30px;padding:70px 40px 0}.mat{flex-basis:104px}
-  .names{justify-content:center;gap:30px;padding:16px 40px 0}.names span{flex-basis:104px;font-size:14.5px}
+  .hang{justify-content:center;gap:2.1vw;padding:70px 3vw 0}.mat{flex:0 0 min(104px,8vw);max-width:none}
+  .names{justify-content:center;gap:2.1vw;padding:16px 3vw 0}.names span{flex:0 0 min(104px,8vw);max-width:none;font-size:14.5px}
   .buy{max-width:1100px;margin:0 auto;padding:170px 60px 130px}.buy b{font-size:44px}.buy .all{font-size:27px}
   .hills{height:420px}#sun{width:420px;height:420px;margin-left:-60px}#rays{width:1100px;height:1100px;margin-left:-400px;margin-bottom:-340px}
   .tear{height:60px;top:-58px}
@@ -187,7 +188,7 @@ footer .fine{margin-top:28px;font-size:13px;color:#8a7790}
   footer{max-width:none;padding:30px 112px 70px}footer .write{font-size:34px}footer ul{font-size:16px}
 }
 </style>
-<style>.top{padding-top:10px}.top nav{gap:13px;font-size:14.5px}.mark img{width:198px}</style></head>
+<style>.mark img{width:88px!important}.top{align-items:center}@media (min-width:1000px){.mark img{width:132px!important}}</style><style>.top{padding-top:10px}.top nav{gap:13px;font-size:14.5px}.mark img{width:min(198px,46vw)}</style></head>
 <body>
 <canvas id="sky"></canvas>
 <div class="neb" id="neb1" style="background-image:url(img/neb1.jpg)"></div>
@@ -195,7 +196,7 @@ footer .fine{margin-top:28px;font-size:13px;color:#8a7790}
 <div class="neb" id="neb3" style="background-image:url(img/neb3.jpg)"></div>
 <main>
   <header class="top">
-    <a class="mark" href="./"><span id="markObj"><img src="img/wm_3d_paint.png" alt="Brush Bliss"><i id="markShine" style="-webkit-mask-image:url(img/wm_3d_paint.png);mask-image:url(img/wm_3d_paint.png)"></i></span></a>
+    <a class="mark" href="./"><span id="markObj"><img src="img/logo_seal.png" alt="Brush Bliss"><i id="markShine" style="-webkit-mask-image:url(img/logo_seal.png);mask-image:url(img/logo_seal.png)"></i></span></a>
     <nav><a class="wide" href="paintings.html">Paintings</a><a class="wide" href="mats.html">Yoga mats</a><a class="wide" href="painter.html">The painter</a><a class="narrow" href="paintings.html">Paintings</a><a class="narrow" href="mats.html">Mats</a><a class="bag" href="https://www.etsy.com/shop/brushblissarts" aria-label="Shop on Etsy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a></nav>
   </header>
 
@@ -216,7 +217,7 @@ footer .fine{margin-top:28px;font-size:13px;color:#8a7790}
     <p class="sub">Every painting is the only one. When it sells, it leaves the wall.</p>
     <div class="pieces">
       <figure class="obj w1" data-ry="8" data-ph="1.1"><i class="star" data-star></i><div class="glow"></div><div class="cast"></div><div class="sheet"><img src="img/blue-moon.jpg" alt="Full moon in a deep blue starry sky"><i class="sheen"></i></div><figcaption><b>Blue Celestial Moon</b>Acrylic, 5 × 7 in<span class="price">$35</span></figcaption></figure>
-      <figure class="obj w2" data-ry="-10" data-ph="2.3"><i class="star" data-star></i><div class="glow"></div><div class="cast"></div><div class="sheet"><img src="img/nebula-city.jpg" alt="A glowing nebula above a line of city lights"><i class="sheen"></i></div><figcaption><b>Starry Nebula and City Lights</b>Acrylic, 5 × 7 in<span class="price">$35</span></figcaption></figure>
+      <figure class="obj w2" data-ry="-10" data-ph="2.3"><i class="star" data-star></i><div class="glow"></div><div class="cast"></div><div class="sheet"><img src="img/nebula-city.jpg" alt="A glowing nebula above a line of city lights"><i class="sheen"></i></div><figcaption><b>Starry Nebula and City Lights</b>Original, 5 × 7 in<span class="price">$35</span></figcaption></figure>
       <figure class="obj w3" data-ry="6" data-ph="3.9"><i class="star" data-star></i><div class="glow"></div><div class="cast"></div><div class="sheet"><img src="img/snowy-forest.jpg" alt="Snow-dusted pines under a dark sky"><i class="sheen"></i></div><figcaption><b>Snowy Mountain Forest</b>Acrylic, 5 × 7 in<span class="price">$35</span></figcaption></figure>
       <figure class="obj w4" data-ry="-9" data-ph="5.2"><i class="star" data-star></i><div class="glow"></div><div class="cast"></div><div class="sheet"><img src="img/crescent-forest.jpg" alt="A forest at sunset held inside a crescent moon"><i class="sheen"></i></div><figcaption><b>Celestial Forest Crescent Moon</b>Acrylic, 5 × 7 in<span class="price">$35</span></figcaption></figure>
       <figure class="obj w5" data-ry="9" data-ph="0.6"><i class="star" data-star></i><div class="glow"></div><div class="cast"></div><div class="sheet"><img src="img/thunder-cloud.jpg" alt="A pale storm cloud in a dark teal sky"><i class="sheen"></i></div><figcaption><b>Moody Grey Thunder Cloud</b>Watercolor, 5 × 7 in<span class="price">$35</span></figcaption></figure>
@@ -256,7 +257,7 @@ footer .fine{margin-top:28px;font-size:13px;color:#8a7790}
     <h2>And then the sun comes up</h2>
     <p class="sub">Flowers and daylight pieces, for the brighter side of the room.</p>
     <figure class="obj" id="dand" data-ry="-8" data-ph="4.4"><div class="cast"></div><div class="sheet"><img src="img/dandelion.jpg" alt="A dandelion head bursting into soft pink, yellow and blue"><i class="sheen"></i></div><figcaption><b>Multicolor Dandelion</b>Original, 5 × 7 in<span class="price">$35</span></figcaption></figure>
-    <a class="all" href="paintings.html">See the florals</a>
+    <a class="all" href="paintings.html?room=Flowers">See the florals</a>
     <div class="meet">
       <div class="moonpic"><img src="img/her-storybook.jpg" alt="The painter, smiling"><svg id="ring" viewBox="0 0 174 174" aria-hidden="true"></svg></div>
       <div><h2>The painter</h2><p>Every piece is painted by hand and signed.</p><a class="all" href="painter.html">Meet her</a></div>
@@ -414,5 +415,5 @@ window.addEventListener('deviceorientation',function(e){if(e.gamma==null)return;
 window.addEventListener('load',function(){(D.fonts&&D.fonts.ready?D.fonts.ready:Promise.resolve()).then(function(){setup();window.__ready=true;requestAnimationFrame(frame)})});
 })();
 </script>
-<script>document.querySelectorAll('.piece,.obj').forEach(function(f){if(f.closest('.pick'))return;f.style.cursor='pointer';f.addEventListener('click',function(){if(f._dragged){f._dragged=0;return}location.href='painting.html'})});</script></body>
+<script>document.querySelectorAll('.piece,.obj').forEach(function(f){if(f.closest('.pick'))return;f.style.cursor='pointer';f.addEventListener('click',function(){if(f._dragged){f._dragged=0;return}var im=f.querySelector('img'),k=im&&(im.getAttribute('src').match(/img\/([a-z0-9-]+)\.jpg/)||[])[1];location.href='painting.html'+(k?'?p='+k:'')})});document.querySelectorAll('.hang .mat').forEach(function(m){m.style.cursor='pointer';m.addEventListener('click',function(){location.href='mats.html'})});</script></body>
 </html>

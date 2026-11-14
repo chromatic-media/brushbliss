@@ -8,10 +8,10 @@
 .cost{display:flex;align-items:baseline;gap:16px;margin-top:20px;font-size:16.5px;color:#d3d9f5}
 .cost b{font-family:var(--serif);font-weight:400;font-size:30px;color:var(--gilt)}
 .stand{display:flex;justify-content:space-between;align-items:flex-end;padding:40px 20px 0}
-.stand img{width:104px;border-radius:9px 9px 3px 3px;box-shadow:0 0 0 1px rgba(255,255,255,.08),-10px 0 30px rgba(10,10,40,.35),0 0 60px rgba(255,200,150,.16)}
+.stand img{width:min(104px,27vw);border-radius:9px 9px 3px 3px;box-shadow:0 0 0 1px rgba(255,255,255,.08),-10px 0 30px rgba(10,10,40,.35),0 0 60px rgba(255,200,150,.16)}
 .ground{margin:0 10px;height:1px;background:linear-gradient(90deg,rgba(230,198,125,0),rgba(230,198,125,.75) 12%,rgba(230,198,125,.75) 88%,rgba(230,198,125,0))}
 .names{display:flex;justify-content:space-between;padding:12px 20px 0}
-.names span{width:104px;font-size:14.5px;line-height:1.3;color:#e3e7fb}
+.names span{width:min(104px,27vw);font-size:14.5px;line-height:1.3;color:#e3e7fb}
 .say{padding:50px 20px 0}
 .say p{font-size:17.5px;line-height:1.55;color:#e6e3f6;margin-top:12px;max-width:21em}
 .made{margin:54px 20px 0;border-top:1px solid rgba(255,255,255,.3)}
@@ -27,7 +27,7 @@
   .say{order:2;flex:0 0 46%;padding:90px 20px 0}.say p{font-size:20px}
   .made{order:3;flex:0 0 46%;margin:100px 0 0 6%}.made div{font-size:17px}
 }
-</style></head><body data-mood="dusk"><div class="sky"><svg id="stars" data-depth="0.4" aria-hidden="true"></svg><header class="top"><a class="mark" href="./"><img src="img/wm_3d_paint.png" alt="Brush Bliss"></a><nav><a class="wide" href="paintings.html">Paintings</a><a class="wide" href="mats.html">Yoga mats</a><a class="wide" href="painter.html">The painter</a><a class="menu" href="./">Home</a><a class="bag" href="https://www.etsy.com/shop/brushblissarts" aria-label="Shop on Etsy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a></nav></header>
+</style><style>.mark img{width:88px!important}.top{align-items:center}@media (min-width:1000px){.mark img{width:132px!important}}</style></head><body data-mood="dusk"><div class="sky"><svg id="stars" data-depth="0.4" aria-hidden="true"></svg><header class="top"><a class="mark" href="./"><img src="img/logo_seal.png" alt="Brush Bliss"></a><nav><a class="wide" href="paintings.html">Paintings</a><a class="wide" href="mats.html">Yoga mats</a><a class="wide" href="painter.html">The painter</a><a class="menu" href="paintings.html">Paintings</a><a class="menu" href="mats.html">Mats</a><a class="bag" href="https://www.etsy.com/shop/brushblissarts" aria-label="Shop on Etsy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a></nav></header>
 <div class="head"><h1>Yoga mats</h1><p class="lede">The paintings, printed edge to edge. Six feet long, two feet wide, and shown here whole.</p>
 <div class="cost"><b>$59.99</b><span>each. Tap a mat to see it close.</span></div></div>
 <div class="rows">
@@ -41,4 +41,4 @@
   <div><dt>Strap</dt><dd>Carrying strap included</dd></div>
 </dl>
 </div>
-</div><footer class="morning"><p class="write">Write to the studio<br><a href="mailto:brushblisspainting@gmail.com">brushblisspainting@gmail.com</a></p><ul><li><a href="https://www.etsy.com/shop/brushblissarts">Shop on Etsy</a></li><li>Instagram</li><li>Facebook</li><li>Pinterest</li></ul><p class="fine">© 2026 Brush Bliss Arts. Design preview by Chromatic Media for Brush Bliss Arts. Not the live shop.</p></footer><script src="fx.js"></script><!-- 31 --><script>document.querySelectorAll('.piece,.obj').forEach(function(f){if(f.closest('.pick'))return;f.style.cursor='pointer';f.addEventListener('click',function(){if(f._dragged){f._dragged=0;return}location.href='painting.html'})});</script></body></html>
+</div><footer class="morning"><p class="write">Write to the studio<br><a href="mailto:brushblisspainting@gmail.com">brushblisspainting@gmail.com</a></p><ul><li><a href="https://www.etsy.com/shop/brushblissarts">Shop on Etsy</a></li><li>Instagram</li><li>Facebook</li><li>Pinterest</li></ul><p class="fine">© 2026 Brush Bliss Arts. Design preview by Chromatic Media for Brush Bliss Arts. Not the live shop.</p></footer><script src="fx.js"></script><!-- 31 --><script>document.querySelectorAll('.piece,.obj').forEach(function(f){if(f.closest('.pick'))return;f.style.cursor='pointer';f.addEventListener('click',function(){if(f._dragged){f._dragged=0;return}var im=f.querySelector('img'),k=im&&(im.getAttribute('src').match(/img\/([a-z0-9-]+)\.jpg/)||[])[1];location.href='painting.html'+(k?'?p='+k:'')})});document.querySelectorAll('.hang .mat').forEach(function(m){m.style.cursor='pointer';m.addEventListener('click',function(){location.href='mats.html'})});</script></body></html>

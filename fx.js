@@ -49,8 +49,41 @@ var foils=$$('.foil'),goBtn=$('.go');
 
 /* one painting: switch the mat */
 $$('.pick div').forEach(function(d){d.addEventListener('click',function(){$$('.pick div').forEach(function(x){x.classList.remove('chosen')});d.classList.add('chosen');var o=objs[0];if(o){o.spin=S.t;setTimeout(function(){o.sh.style.setProperty('--matc',d.classList.contains('w')?'#f4f1ea':'#101014')},260)}var b=d.getBoundingClientRect();puff(b.left+b.width/2,b.top+b.height/2,22,90)})});
-/* paintings list: picking a room turns every painting round */
-$$('.rooms li').forEach(function(li){li.style.cursor='pointer';li.addEventListener('click',function(){$$('.rooms li').forEach(function(x){x.classList.remove('on')});li.classList.add('on');objs.forEach(function(o,i){o.spin=S.t+i*.07});var b=li.getBoundingClientRect();puff(b.left+10,b.top+b.height/2,18,80)})});
+/* what we know about each painting (names, prices and facts are from her own listings; the one-line descriptions are plain words for the preview) */
+var ART={
+ 'starry-night':{n:'Starry Night Landscape',m:'Acrylic, painted by hand',d:'A starry sky meeting a sunset over the mountains.',s:1,g:'rgba(240,163,92,.32)'},
+ 'blue-moon':{n:'Blue Celestial Moon',m:'Acrylic, painted by hand',d:'A full moon in a deep blue sky scattered with stars.',s:1,g:'rgba(90,130,255,.36)'},
+ 'nebula-city':{n:'Starry Nebula and City Lights',m:'',d:'A glowing nebula over a line of city lights.',s:1,g:'rgba(250,200,150,.24)'},
+ 'snowy-forest':{n:'Snowy Mountain Forest',m:'Acrylic, painted by hand',d:'Snow-dusted pines under a dark winter sky.',s:1,g:'rgba(120,170,160,.26)'},
+ 'crescent-forest':{n:'Celestial Forest Crescent Moon',m:'Acrylic, painted by hand',d:'A forest at sunset held inside a crescent moon.',s:1,g:'rgba(255,235,220,.22)'},
+ 'thunder-cloud':{n:'Moody Grey Thunder Cloud',m:'Watercolor, painted by hand',d:'A pale storm cloud rolling through a dark sky.',s:1,g:'rgba(110,160,190,.3)'},
+ 'dandelion':{n:'Multicolor Dandelion',m:'',d:'A dandelion head bursting into soft pink, yellow and blue.',s:0,g:'rgba(255,220,180,.26)'}};
+var ROOM={dandelion:'Flowers'};
+function keyOf(f){var im=$('img',f);return im?((im.getAttribute('src').match(/img\/([a-z0-9-]+)\.jpg/)||[])[1]||''):''}
+
+/* one painting: show the painting that was clicked */
+var showEl=$('.show');
+if(showEl){var pk=(location.search.match(/[?&]p=([a-z0-9-]+)/)||[])[1],pa=ART[pk];if(!pa){pk='starry-night';pa=ART[pk]}
+  $$('.show img,.pick img').forEach(function(im){im.src='img/'+pk+'.jpg';im.alt=pa.n});
+  var th=$('.what h1');if(th)th.textContent=pa.n;D.title=pa.n+' — Brush Bliss';
+  var on=$('.only');if(on)on.textContent=pa.d+' Painted by hand, signed, and the only one there is.';
+  var fs=$('.line span');if(fs)fs.style.display=pa.s?'':'none';
+  var rows=$$('.facts div');if(rows[0]){if(pa.m)$('dd',rows[0]).textContent=pa.m;else rows[0].style.display='none'}if(rows[3])rows[3].style.display=pa.s?'':'none';
+  var sp=$('.show .piece');if(sp)sp.style.setProperty('--glow',pa.g);
+  var others=Object.keys(ART).filter(function(x){return x!=pk&&(ROOM[x]||'Night skies')==(ROOM[pk]||'Night skies')});if(others.length<3)others=Object.keys(ART).filter(function(x){return x!=pk});
+  $$('.trio .piece').forEach(function(f,i){var o=ART[others[i]];if(!o){f.style.display='none';return}var im=$('img',f);im.src='img/'+others[i]+'.jpg';im.alt=o.n;$('b',f).textContent=o.n;f.style.setProperty('--glow',o.g)});
+  var h2=$('.also h2');if(h2&&ROOM[pk])h2.textContent='More paintings'}
+
+/* paintings list: rooms really sort. An empty room says so and points to Etsy. */
+function setRoom(name){var lis=$$('.rooms li'),hit=0,names=lis.map(function(x){return x.textContent.trim()});if(names.indexOf(name)<0)name=names[0];
+  lis.forEach(function(x){x.classList.toggle('on',x.textContent.trim()==name)});
+  objs.forEach(function(o,i){if(!o.f.closest('.cols'))return;var show=(ROOM[keyOf(o.f)]||'Night skies')==name;o.f.classList.toggle('out',!show);if(show){hit++;o.seen=-1;o.spin=-9}});
+  var note=$('.roomnote');if(note)note.classList.toggle('on',!hit);var more=$('.more');if(more)more.style.display=hit?'':'none';
+  var nx=$('.next');if(nx){var n=names[(names.indexOf(name)+1)%names.length];nx.setAttribute('data-room',n);nx.setAttribute('href','paintings.html?room='+encodeURIComponent(n));nx.lastChild.nodeValue=n}}
+if($('.rooms')){
+  $$('.rooms li').forEach(function(li){li.style.cursor='pointer';li.addEventListener('click',function(){setRoom(li.textContent.trim());var r=li.getBoundingClientRect();puff(r.left+10,r.top+r.height/2,18,80)})});
+  var nx0=$('.next');if(nx0)nx0.addEventListener('click',function(e){e.preventDefault();setRoom(nx0.getAttribute('data-room'));window.scrollTo({top:0,behavior:'smooth'})});
+  setRoom(decodeURIComponent((location.search.match(/[?&]room=([^&]+)/)||[])[1]||'Night skies'))}
 
 /* yoga mats: unroll, sway, come forward on tap; hills and a rising sun at the foot of the page */
 var mats=[];
