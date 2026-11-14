@@ -9,7 +9,7 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 #stars{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0}
 .sky>*:not(svg){position:relative;z-index:2}
 .top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0}
-.mark img{width:150px}
+.mark img{width:176px}
 .top nav{display:flex;gap:22px;align-items:center;font-size:16px}
 .top nav .wide{display:none}
 .bag svg{width:20px;height:20px;display:block}

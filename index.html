@@ -19,7 +19,7 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 #moon{position:absolute;pointer-events:none}
 #sky{inset:0;width:100%;height:100%;z-index:0}
 .neb{z-index:0;width:150vw;height:150vw;max-width:900px;max-height:900px;border-radius:50%;background-size:cover;background-position:center;opacity:.34;filter:saturate(1.35);-webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent 100%);mask-image:radial-gradient(closest-side,#000 20%,transparent 100%);mix-blend-mode:screen;will-change:transform}
-#moon{z-index:0;right:16px;top:74px;width:96px;height:96px;border-radius:50%;will-change:transform;
+#moon{z-index:0;left:2px;top:150px;width:96px;height:96px;border-radius:50%;will-change:transform;
   background:radial-gradient(circle at 62% 66%,rgba(120,115,100,.5) 0 7%,transparent 8%),radial-gradient(circle at 30% 58%,rgba(120,115,100,.38) 0 10%,transparent 11%),radial-gradient(circle at 55% 30%,rgba(120,115,100,.3) 0 13%,transparent 14%),radial-gradient(circle at 36% 30%,#fffdf2 0,#efe7cb 46%,#bdb69d 100%);
   box-shadow:0 0 50px rgba(255,244,200,.5),0 0 150px rgba(150,175,255,.3),inset -14px -10px 26px rgba(40,40,70,.45)}
 #moon:after{content:"";position:absolute;inset:0;border-radius:50%;opacity:.5;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .43 0 0 0 0 .38 0 0 0 1.1 -.25'/%3E%3C/filter%3E%3Crect width='112' height='112' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -135,7 +135,7 @@ footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:2
 footer .fine{margin-top:28px;font-size:13px;color:#8a7790}
 .paperwide{position:relative;z-index:2;background:var(--paper)}
 </style>
-<style>.top nav{gap:15px;font-size:15px}.mark img{width:166px}</style></head>
+<style>.top{padding-top:10px}.top nav{gap:13px;font-size:14.5px}.mark img{width:198px}</style></head>
 <body>
 <canvas id="sky"></canvas>
 <div class="neb" id="neb1" style="background-image:url(img/neb1.jpg)"></div>
@@ -143,7 +143,7 @@ footer .fine{margin-top:28px;font-size:13px;color:#8a7790}
 <div class="neb" id="neb3" style="background-image:url(img/neb3.jpg)"></div>
 <main>
   <header class="top">
-    <a class="mark" href="./"><span id="markObj"><img src="img/wm_comet_33.png" alt="Brush Bliss"><i id="markShine" style="-webkit-mask-image:url(img/wm_comet_33.png);mask-image:url(img/wm_comet_33.png)"></i></span></a>
+    <a class="mark" href="./"><span id="markObj"><img src="img/wm_3d_paint.png" alt="Brush Bliss"><i id="markShine" style="-webkit-mask-image:url(img/wm_3d_paint.png);mask-image:url(img/wm_3d_paint.png)"></i></span></a>
     <nav><a href="paintings.html">Paintings</a><a href="mats.html">Mats</a><a class="bag" href="https://www.etsy.com/shop/brushblissarts" aria-label="Shop on Etsy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a></nav>
   </header>
 
@@ -293,7 +293,7 @@ function render(){
   drawSky(d);
   /* moon crosses and sets; colour clouds drift */
   var mx=vw*.82,pm=clamp(y/700,0,1);
-  moon.style.transform='translate('+(-pm*26+S.tx*-10)+'px,'+(y*.62)+'px) scale('+(1+.25*pm)+')';
+  moon.style.transform='translate('+(pm*20+S.tx*-10)+'px,'+(y*.62)+'px) scale('+(1+.25*pm)+')';
   nebs[0].style.transform='translate('+(-vw*.35+Math.sin(t*.07)*18)+'px,'+(-vw*.2-y*.10)+'px)';
   nebs[1].style.transform='translate('+(vw*.25+Math.cos(t*.05)*22)+'px,'+(vh*.75-y*.16)+'px)';
   nebs[2].style.transform='translate('+(-vw*.6+Math.sin(t*.06+2)*16)+'px,'+(vh*1.7-y*.22)+'px)';
