@@ -1,4 +1,4 @@
-/* Brush Bliss at the Palace: through the doors, along a short hall, into a round room under a dome of gilded stars.
+/* Brush Bliss Studio (a studio that looks like a palace): through the doors, along a short hall, into a round room under a dome of gilded stars.
    Her paintings hang around the curved wall; a gilded orrery stands on a marble star in the middle.
    The view only ever turns one way (to the left), painting to painting, then steps back to take in the room.
    A small WebGL scene (no library): photographed-looking surfaces, lit by chandeliers, with a polished floor that reflects the room.
