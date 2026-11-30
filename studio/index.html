@@ -13,7 +13,7 @@
 :root,:root[data-pal=twilight]{--k1:12,15,34;--k2:26,32,60;--k3:12,15,34;--k4:32,40,74;--k5:26,32,60;--k6:28,34,63;--k7:12,15,34;--k8:26,32,60;--k9:12,15,34;--k10:26,32,60;--k11:12,15,34;--k12:26,32,60;--k13:12,15,34;--k14:12,16,37;--k15:12,15,34;--k16:26,32,60;--k17:12,15,34;--k18:26,32,60;--k19:12,15,34;--k20:12,15,34;--k21:26,32,60;--gallery:url(img/pal/twilight/gallery.jpg);--silk:url(img/pal/twilight/silk.jpg)}
 :root[data-pal=pearl]{--k1:15,20,42;--k2:32,39,67;--k3:15,20,42;--k4:34,42,71;--k5:32,39,67;--k6:32,39,67;--k7:15,20,42;--k8:32,39,67;--k9:15,20,42;--k10:32,39,67;--k11:15,20,42;--k12:32,39,67;--k13:15,20,42;--k14:15,20,42;--k15:15,20,42;--k16:32,39,67;--k17:15,20,42;--k18:32,39,67;--k19:15,20,42;--k20:15,20,42;--k21:32,39,67;--gallery:url(img/pal/pearl/gallery.jpg);--silk:url(img/pal/pearl/silk.jpg)}
 :root[data-pal=aurora]{--k1:10,20,31;--k2:24,39,52;--k3:10,20,31;--k4:30,50,67;--k5:24,39,52;--k6:25,42,57;--k7:10,20,31;--k8:24,39,52;--k9:10,20,31;--k10:24,39,52;--k11:10,20,31;--k12:24,39,52;--k13:10,20,31;--k14:11,21,33;--k15:10,20,31;--k16:24,39,52;--k17:10,20,31;--k18:24,39,52;--k19:10,20,31;--k20:10,20,31;--k21:24,39,52;--gallery:url(img/pal/aurora/gallery.jpg);--silk:url(img/pal/aurora/silk.jpg)}
-#pal{position:fixed;left:18px;top:80px;z-index:31;display:flex;gap:9px;align-items:center}
+#pal{position:fixed;left:18px;top:80px;z-index:31;display:flex;gap:9px;align-items:center;transition:opacity .5s}
 @media (max-width:600px){#room.cap{margin-top:34px}}
 #pal button{width:24px;height:24px;border-radius:50%;border:0;cursor:pointer;padding:0;box-shadow:0 0 0 1.5px rgba(233,205,133,.85),0 3px 8px rgba(0,0,0,.45);transition:transform .25s,box-shadow .25s}
 #pal button[aria-pressed=true]{transform:scale(1.18);box-shadow:0 0 0 2px #fff3cc,0 0 0 4px rgba(233,205,133,.9),0 0 12px rgba(246,220,143,.7)}
@@ -44,7 +44,9 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 .bar{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;pointer-events:none}
 .bar>*{pointer-events:auto}
 .bar img{width:56px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7))}
-.bar nav{display:flex;gap:18px;font-family:var(--sc);font-weight:600;font-size:14px;letter-spacing:.16em;color:var(--g1);text-shadow:0 1px 6px #000}
+.bar nav{display:flex;gap:16px;font-family:var(--sc);font-weight:600;font-size:14px;letter-spacing:.14em;color:#f6e3ad;padding:9px 16px;border-radius:6px;background:linear-gradient(rgba(var(--k16),.94),rgba(var(--k17),.94));box-shadow:inset 0 0 0 1px rgba(214,178,98,.8),inset 0 0 0 3px rgba(var(--k17),.94),inset 0 0 0 4px rgba(214,178,98,.3),0 6px 16px rgba(0,0,0,.35)}
+.bar nav a{color:inherit;text-decoration:none}
+@media (max-width:440px){.bar nav{gap:11px;font-size:12px;letter-spacing:.08em;padding:8px 11px}}
 .ov{position:absolute;left:0;right:0;text-align:center;pointer-events:none;will-change:opacity,transform}
 #stage{cursor:pointer}
 #hint span{pointer-events:auto;cursor:pointer}
@@ -56,11 +58,19 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 #ctl #bk{color:#cdb47a}
 #ctl #tl,#ctl #tr{padding-left:20px;padding-right:20px}
 @media (max-width:440px){#ctl{gap:8px}#ctl button{font-size:14px;letter-spacing:.14em;padding:13px 15px}}
-#guide{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);text-align:center;font-style:italic;font-size:17px;line-height:1.3;color:#f6e3ad;pointer-events:none;transition:opacity .8s;z-index:6;padding:8px 18px;border-radius:6px;background:linear-gradient(rgba(var(--k12),.92),rgba(var(--k13),.92));box-shadow:inset 0 0 0 1px rgba(214,178,98,.7),0 6px 16px rgba(0,0,0,.35)}
+#guide{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);text-align:center;font-style:italic;font-size:17px;line-height:1.3;color:#f6e3ad;pointer-events:none;transition:opacity .8s;opacity:0;z-index:6;padding:8px 18px;border-radius:6px;background:linear-gradient(rgba(var(--k12),.92),rgba(var(--k13),.92));box-shadow:inset 0 0 0 1px rgba(214,178,98,.7),0 6px 16px rgba(0,0,0,.35)}
 @media (max-width:440px){#guide{font-size:15px}}
 #map{position:absolute;right:18px;top:78px;width:96px;height:96px;border-radius:50%;z-index:6;transition:opacity .8s;opacity:0;
   background:radial-gradient(circle,rgba(var(--k14),.9) 0,rgba(var(--k15),.92) 70%);box-shadow:inset 0 0 0 1px rgba(214,178,98,.9),inset 0 0 0 4px rgba(var(--k15),.92),inset 0 0 0 5px rgba(214,178,98,.4),0 8px 22px rgba(0,0,0,.4)}
 #sr{position:absolute;right:10px;top:184px;width:112px;z-index:6;transition:opacity .8s;opacity:0;font:600 10.5px/1 'Cormorant SC',Georgia,serif;letter-spacing:.16em;color:#e9cd85;padding:8px 6px;border:0;border-radius:6px;cursor:pointer;background:linear-gradient(rgb(var(--k2)),rgb(var(--k3)));box-shadow:inset 0 0 0 1px rgba(214,178,98,.85),inset 0 0 0 3px rgb(var(--k3)),inset 0 0 0 4px rgba(214,178,98,.35),0 6px 16px rgba(0,0,0,.4)}
+#dir{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));z-index:7;width:max-content;max-width:calc(100% - 24px);text-align:center;transition:opacity .6s;opacity:0;pointer-events:none}
+#dir.on{opacity:1;pointer-events:auto}
+#dir small{display:inline-block;font-family:var(--sc);font-weight:600;font-size:12px;letter-spacing:.26em;color:#f6e3ad;padding:5px 12px;border-radius:5px;background:rgba(var(--k17),.9);margin-bottom:7px}
+#dir>div{display:flex;gap:9px;justify-content:center}
+#dir button,#dir a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:104px;padding:10px 12px 9px;border:0;border-radius:6px;cursor:pointer;text-decoration:none;color:#f6e3ad;background:linear-gradient(rgba(var(--k16),.95),rgba(var(--k17),.95));box-shadow:inset 0 0 0 1px rgba(214,178,98,.85),inset 0 0 0 3px rgba(var(--k17),.95),inset 0 0 0 4px rgba(214,178,98,.35),0 8px 18px rgba(0,0,0,.4)}
+#dir b{font-family:var(--script);font-weight:400;font-size:24px;line-height:1.05;color:#f3d58e}
+#dir i{font-family:var(--sc);font-style:normal;font-weight:600;font-size:11px;letter-spacing:.14em}
+@media (max-width:440px){#dir button,#dir a{min-width:0;padding:9px 9px 8px}#dir b{font-size:21px}#dir i{font-size:10px;letter-spacing:.08em}}
 #map>*{position:absolute;left:50%;top:50%}
 #map .ring{width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;border:1px dashed rgba(214,178,98,.45)}
 #map .mp{width:22px;height:22px;margin:-11px 0 0 -11px;border:0;background:none;cursor:pointer;padding:0}
@@ -124,6 +134,12 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 .mat .roll{position:absolute;left:-4px;right:-4px;height:18px;border-radius:9px;top:0;background:linear-gradient(180deg,#f7f1e4 0,#cfc6b2 18%,#8c8372 52%,#b8ae99 78%,#e7dfcd 100%);box-shadow:0 10px 14px rgba(var(--k21),.4)}
 .mat span{display:block;margin-top:12px;font-family:var(--sc);font-weight:700;font-size:12.5px;line-height:1.2;text-align:center;color:#4a3208}
 .center{text-align:center;margin-top:34px}
+.painter{position:relative;padding:64px 16px 60px;text-align:center;background:radial-gradient(120% 80% at 50% 0,rgb(var(--k6)),rgb(var(--k1)) 75%);color:#fbf1d8;overflow:hidden}
+.painter .h small{color:#f6e3ad;-webkit-text-fill-color:#f6e3ad}
+.painter .oval{width:min(280px,66vw);aspect-ratio:4/5;margin:22px auto 0;border-radius:50%;padding:12px;background:linear-gradient(135deg,#fbe8ad,#c99a3c 35%,#7a5210 60%,#e9cd85 85%);box-shadow:0 22px 40px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,240,200,.6)}
+.painter .oval img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:50%;display:block;box-shadow:inset 0 0 0 3px rgba(0,0,0,.3)}
+.painter .lede{margin-top:24px;font-weight:500;color:#fbf1d8}
+.painter .soon{font-style:italic;font-size:16px;color:#d9c9a8;margin-top:10px}
 .press{position:relative;padding:60px 0 70px;background:radial-gradient(120% 90% at 50% 0,rgb(var(--k6)),rgb(var(--k1)) 70%);perspective:1000px;overflow:hidden}
 .cut{position:relative;width:min(300px,82vw);margin:0 auto;padding:26px 30px 30px;background:url(img/clip.webp) center/100% 100%;color:#1d1810;font-family:var(--news);filter:drop-shadow(0 22px 18px rgba(0,0,0,.6));will-change:transform}
 .cut h3{font-weight:700;font-size:21px;letter-spacing:.14em;text-align:center;border-top:3px double #1d1810;border-bottom:1px solid #1d1810;padding:7px 0 6px}
@@ -142,7 +158,7 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 </head>
 <body>
 <div id="pal" role="group" aria-label="Room colours"><button type="button" data-p="twilight" aria-label="Twilight" title="Twilight"></button><button type="button" data-p="pearl" aria-label="Pearl" title="Pearl"></button><button type="button" data-p="aurora" aria-label="Aurora" title="Aurora"></button></div><div id="palname"></div>
-<div class="bar"><a href="../"><img src="img/logo_seal.png" alt="Brush Bliss"></a><nav><a href="#walk">Gallery</a><a href="#state">Yoga mats</a><a href="https://www.etsy.com/shop/brushblissarts">Etsy</a></nav></div>
+<div class="bar"><a href="../"><img src="img/logo_seal.png" alt="Brush Bliss"></a><nav><a href="#walk" data-go="paintings">Paintings</a><a href="#state" data-go="state">Yoga mats</a><a href="#painter" data-go="painter">Painter</a><a href="https://www.etsy.com/shop/brushblissarts">Etsy</a></nav></div>
 
 <div id="walk">
   <div id="stage">
@@ -155,7 +171,8 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
     <div id="plates"></div>
     <div id="guide"></div>
     <div id="map" aria-label="Map of the Rotunda"></div>
-    <button id="sr" type="button">STATE ROOMS ↓</button>
+    <button id="sr" type="button" aria-expanded="false">MORE ROOMS ▾</button>
+    <div id="dir" role="navigation" aria-label="Other rooms"><small>OR STEP THROUGH TO</small><div><button type="button" data-go="state"><b>Yoga mats</b><i>the State Rooms ↓</i></button><button type="button" data-go="painter"><b>The painter</b><i>meet her ↓</i></button><a href="https://www.etsy.com/shop/brushblissarts"><b>Her shop</b><i>on Etsy ↗</i></a></div></div>
     <div id="ctl"><button id="tl" type="button" aria-label="Turn left">‹ LEFT</button><button id="bk" type="button">‹ BACK</button><button id="fw" type="button">WALK ON ›</button><button id="tr" type="button" aria-label="Turn right">RIGHT ›</button></div>
   </div>
 </div>
@@ -171,6 +188,13 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
   </div>
   <div class="center"><a class="go" href="https://www.etsy.com/shop/brushblissarts">$59.99 EACH · VIEW THE MATS</a></div>
 </section>
+<section class="painter" id="painter">
+  <h2 class="h gilt"><small>AND UPSTAIRS</small>The Painter</h2>
+  <div class="oval"><img src="img/her-storybook.jpg" alt="The painter behind Brush Bliss, brush in hand"></div>
+  <p class="lede">The painter behind Brush Bliss. Every original is painted by hand, signed in the corner, and the only one there is.</p>
+  <p class="soon">Her own story, in her own words, is being written now.</p>
+  <div class="center"><a class="go" href="mailto:brushblisspainting@gmail.com">WRITE TO THE STUDIO</a></div>
+</section>
 <section class="press">
   <div class="cut" id="cut">
     <h3>THE STUDIO GAZETTE</h3>
@@ -184,12 +208,12 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
   <h2 class="h gilt"><small style="color:#fff;-webkit-text-fill-color:#fff">SHOULD YOU CARE TO TAKE ONE HOME</small>It will be brought round</h2>
   <div class="sv" id="sv"><img src="img/salver.webp" alt="A silver salver with a card on it"><a href="https://www.etsy.com/shop/brushblissarts"><i>Shop on Etsy</i><b>THE PAINTER · ENQUIRIES</b></a><i class="glint" id="glint"></i></div>
   <p class="small">Brush Bliss Studio is one painter’s studio, dressed up as a palace for fun. Every painting is quite real.</p>
-  <p class="links">PAINTINGS · YOGA MATS · THE PAINTER</p>
+  <p class="links"><a href="#walk" data-go="paintings">PAINTINGS</a> · <a href="#state" data-go="state">YOGA MATS</a> · <a href="#painter" data-go="painter">THE PAINTER</a></p>
 </section>
 
 <div id="look"><div class="fr" id="lookfr"><div class="in"><img id="lookimg" alt=""></div></div><h3 class="gilt" id="lookt"></h3><p id="lookp"></p>
   <div class="row"><a class="go" href="https://www.etsy.com/shop/brushblissarts">BUY ON ETSY</a><span class="back" id="lookx">STEP BACK</span></div></div>
 
-<script src="walk.js?v=23"></script>
+<script src="walk.js?v=24"></script>
 </body>
 </html>

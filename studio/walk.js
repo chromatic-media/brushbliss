@@ -163,7 +163,7 @@ function build(){
     quad({tex:fr,mode:'a',gain:1.25,lit:.7,p:facing(c,fw,fh,yw)});
     quad({tex:'brass',lit:0,p:facing(at(.09,cy+fh*.5+.24),Math.min(.62,fw*.5),.055,yw)});
     quad({tex:'beam',mode:'add',lit:0,tint:[.22,.2,.16,1],p:facing(at(.07,cy+.02),fw*1.5,fh+.44,yw)})});
-  for(j=0;j<NBR;j++){var tr=j*STEP,yr=tr+PI;quad({tex:'r_'+j,mode:'a',lit:.35,gain:1.0,p:facing(wallPt(tr,R-.06,7.47),1.18,1.18,yr)})}
+  for(j=0;j<NBR;j++){var tr=j*STEP,yr=tr+PI;quad({tex:'r_'+j,mode:'a',lit:.3,gain:1.12,p:facing(wallPt(tr,R-.06,7.5),1.4,1.4,yr)})}
   A=BAYS.map(function(jb){return (jb<4?jb+8:jb)*STEP});   // 225, 270, 315, 405, 450, 495 degrees: always increasing, so the view always turns left
 }
 function initGL(){
@@ -271,7 +271,7 @@ function walkOn(dir){var a=stops(),y=walking&&target!=null?target:window.scrollY
 $('#fw').addEventListener('click',function(e){e.stopPropagation();walkOn(1)});$('#bk').addEventListener('click',function(e){e.stopPropagation();stepBack()});
 $('#enter').addEventListener('click',function(e){e.stopPropagation();walkOn(1)});
 /* a click or tap at the doors still walks you in; once inside, only Walk on / Back / keys / scrolling move you */
-stage.addEventListener('click',function(e){if(e.target.closest('.plate,.hit,#ctl,.bar'))return;var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p<.02)walkOn(1)});
+stage.addEventListener('click',function(e){if(e.target.closest('.plate,.hit,#ctl,.bar,#dir,#sr,#map,#pal'))return;var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p<.02)walkOn(1)});
 window.addEventListener('keydown',function(e){if(look.classList.contains('on')){if(e.key=='Escape')closeLook();return}
   var p=(window.scrollY-walk.offsetTop)/TRAVEL,inR=p>PE-.03&&p<1.02;
   if(e.key=='ArrowLeft'){e.preventDefault();inR?turn(1):walkOn(-1)}
@@ -295,16 +295,18 @@ function flyTo(pT){var top=walk.offsetTop,g=path(pT),from=cur||{x:g[0],z:g[1],ya
 function turn(dir){var w=where();if(w.k==-2){walkOn(1);return}var k=w.k==-1?(dir>0?0:5):((w.k+dir)%6+6)%6;flyTo(PS[k]);nudge()}
 function stepBack(){var w=where();if(w.k>=0){flyTo(PE);nudge()}else if(w.k==-1){if(w.p>.5){fly=null;walking=null;window.scrollTo(0,walk.offsetTop+PE*TRAVEL);S.y=window.scrollY}goTo(walk.offsetTop)}else walkOn(-1)}
 function goPainting(k){var w=where();if(w.k==-2){goTo(walk.offsetTop+PE*TRAVEL);setTimeout(function(){flyTo(PS[k])},200);return}flyTo(PS[k]);nudge()}
-var tl=$('#tl'),tr=$('#tr'),bk=$('#bk'),fw=$('#fw'),guide=$('#guide'),map=$('#map'),used=0;
+var palEl=$('#pal'),tl=$('#tl'),tr=$('#tr'),bk=$('#bk'),fw=$('#fw'),guide=$('#guide'),map=$('#map'),used=0;
 function nudge(){used++}
 var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
 function controls(p){var inside=p>.02,inR=p>PE-.03&&p<1.02,w=where();
+  var pv=(window.scrollY-walk.offsetTop)/TRAVEL<1.03;if(palEl.style.opacity!==(pv?'1':'0')){palEl.style.opacity=pv?'1':'0';palEl.style.pointerEvents=pv?'auto':'none'}
   $('#ctl').style.display=inside?'':'none';
   tl.style.display=tr.style.display=inR?'':'none';fw.style.display=inR?'none':'';
   bk.textContent=inR?(w.k>=0?'STEP BACK':'TO THE DOORS'):'‹ BACK';
+  if(dir){if(!inR||fly)dirOpen=false;var showDir=inR&&!fly&&(w.k==-1||dirOpen),st=showDir&&w.k!=-1?'CLOSE ▴':'MORE ROOMS ▾';dir.classList.toggle('on',showDir);if(sr.textContent!=st){sr.textContent=st;sr.setAttribute('aria-expanded',showDir?'true':'false')}}
   map.style.opacity=inR?1:0;map.style.pointerEvents=inR?'auto':'none';$('#sr').style.opacity=inR?1:0;$('#sr').style.pointerEvents=inR?'auto':'none';
   guide.style.opacity=inR?1:0;
-  guide.textContent=coarse?'Swipe or tap ‹ › to turn · tap a painting to look closer':'Use ← → to turn, ↑ to step back · click a painting to look closer';
+  guide.textContent=w.k==-1?(coarse?'Swipe or tap ‹ › to see her paintings':'Use ← → to see her paintings'):(coarse?'Swipe or tap ‹ › to turn · tap a painting to look closer':'Use ← → to turn, ↑ to step back · click a painting to look closer');
   if(inR){var dots=map.querySelectorAll('.mp'),me=map.querySelector('.me'),k=w.k;dots.forEach(function(d){d.classList.toggle('on',+d.dataset.k===k)});
     var sc=34/R,mx=cam.x*sc,mz=(cam.z-ZC)*sc;me.style.transform='translate('+mx.toFixed(1)+'px,'+mz.toFixed(1)+'px) rotate('+(-cam.yaw*180/PI).toFixed(1)+'deg)'}}
 function buildMap(){var h='<i class="ring"></i>';BAYS.forEach(function(jb,k){var a=jb*STEP,x=Math.sin(a)*34,z=Math.cos(a)*34;h+='<button class="mp" data-k="'+k+'" aria-label="'+ART[k].n+'" style="transform:translate('+x.toFixed(1)+'px,'+z.toFixed(1)+'px)"></button>'});
@@ -316,12 +318,21 @@ D.querySelectorAll('#pal button').forEach(function(b){b.setAttribute('aria-press
   var t=$('#palname');t.textContent=b.getAttribute('aria-label');t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1600)})});
 window.__setPal=setPal;
 window.__where=function(){return where().k};window.__flying=function(){return !!fly};
-$('#sr').addEventListener('click',function(e){e.stopPropagation();var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p<.97){fly=null;window.scrollTo(0,walk.offsetTop+TRAVEL);S.y=window.scrollY}goTo($('#state').offsetTop)});
+/* other rooms: the directory board (open by itself at the middle of the Rotunda), the top links and the footer links */
+var dir=$('#dir'),sr=$('#sr'),dirOpen=false;
+function leaveFor(id){var el=$('#'+id);if(!el)return;dirOpen=false;var p=(window.scrollY-walk.offsetTop)/TRAVEL;
+  if(p>PE-.03&&p<.97){fly=null;window.scrollTo(0,walk.offsetTop+TRAVEL);S.y=window.scrollY}
+  if(p<PE-.03){fly=null;walking=null;window.scrollTo(0,el.offsetTop);return}
+  goTo(el.offsetTop)}
+function toPaintings(){var top=walk.offsetTop,p=(window.scrollY-top)/TRAVEL;fly=null;
+  if(p>1||p<0){walking=null;window.scrollTo(0,top+PE*TRAVEL);S.y=window.scrollY}else if(p<PE-.03)goTo(top+PE*TRAVEL)}
+sr.addEventListener('click',function(e){e.stopPropagation();dirOpen=!dirOpen});
+D.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var g=a.dataset.go;if(g=='paintings')toPaintings();else leaveFor(g)})});
 tl.addEventListener('click',function(e){e.stopPropagation();turn(1)});tr.addEventListener('click',function(e){e.stopPropagation();turn(-1)});
 /* swipe sideways on a phone to turn; up and down still scroll */
 var sw=null;stage.addEventListener('touchstart',function(e){var t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:performance.now()}},{passive:true});
 stage.addEventListener('touchend',function(e){if(!sw)return;var t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=performance.now()-sw.t;sw=null;
-  if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy)&&dt<900&&!e.target.closest('#ctl,#map,.plate,.bar')){var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p>PE-.03&&p<1.02)turn(dx<0?-1:1)}},{passive:true});
+  if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy)&&dt<900&&!e.target.closest('#ctl,#map,.plate,.bar,#dir,#sr,#pal')){var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p>PE-.03&&p<1.02)turn(dx<0?-1:1)}},{passive:true});
 
 var builtFor='';
 function setup(){S.vw=stage.clientWidth;S.vh=stage.clientHeight;layout();var key=VFOV+'|'+(S.vw/S.vh).toFixed(2);if(ok&&builtFor!=key){builtFor=key;build();makePlates();cur=null}if(!ok)glc.style.display='none'}
