@@ -213,7 +213,11 @@ var plates=$('#plates'),pl=[];
 function makePlates(){plates.innerHTML='';pl=works.map(function(e){var h=D.createElement('div');h.className='hit';var d=D.createElement('div');d.className='plate';d.innerHTML='<b>'+e.a.n+'</b><span>'+e.a.m+' · $35</span>';plates.appendChild(h);plates.appendChild(d);
   [h,d].forEach(function(el){el.addEventListener('click',function(ev){ev.stopPropagation();openLook(e)})});return {e:e,d:d,h:h}})}
 var look=$('#look'),lookOn=null;
-function openLook(e){lookOn=e;$('#lookimg').src='img/'+e.a.k+'.jpg';$('#lookimg').alt=e.a.n;$('#lookt').textContent=e.a.n;$('#lookp').textContent=e.a.m+' · $35 · the only one';$('#lookfr').className='fr'+(e.land?' l':'');look.classList.add('on')}
+function openLook(e){lookOn=e;$('#lookimg').src='img/'+e.a.k+'.jpg';$('#lookimg').alt=e.a.n;$('#lookt').textContent=e.a.n;$('#lookp').textContent=e.a.m+' · $35 · the only one';$('#lookfr').className='fr'+(e.land?' l':'');look.classList.add('on');sizeLook()}
+/* the close look: the painting itself fills most of the screen, a slim gilt frame, the name + price + Etsy below */
+function sizeLook(){if(!lookOn)return;var r=lookOn.a.r,vw=innerWidth,vh=innerHeight,k=.05,W=vw*.94,Hh=vh-(vw<600?205:225),m=Math.max(r,1),ih=Math.min(W/(r+2*k*m),Hh/(1+2*k*m)),b=k*ih*m;
+  var fr=$('#lookfr');fr.style.setProperty('--fw',(ih*r+2*b).toFixed(1)+'px');fr.style.setProperty('--fb',b.toFixed(1)+'px')}
+window.addEventListener('resize',sizeLook);
 function closeLook(){look.classList.remove('on');lookOn=null}
 $('#lookx').addEventListener('click',closeLook);look.addEventListener('click',function(ev){if(ev.target===look)closeLook()});
 
@@ -279,7 +283,7 @@ function flyTo(pT){var top=walk.offsetTop,g=path(pT),from=cur||{x:g[0],z:g[1],ya
   var a0=Math.atan2(from.x,from.z-ZC),a1=Math.atan2(g[0],g[1]-ZC),da=((a1-a0+PI)%(2*PI)+2*PI)%(2*PI)-PI,r0=Math.hypot(from.x,from.z-ZC),r1=Math.hypot(g[0],g[1]-ZC);
   if(r0<.05)a0=a1-da*0;if(r1<.05){a1=a0;da=0}
   var y0=from.yaw-S.tx*.08,dy=((g[2]-y0+PI)%(2*PI)+2*PI)%(2*PI)-PI;
-  var dur=clamp(2600+2200*Math.abs(dy)+700*Math.abs(r1-r0),3200,8000);
+  var dur=clamp((2600+2200*Math.abs(dy)+700*Math.abs(r1-r0))*.67,2150,5400);
   walking=null;target=null;var y=top+pT*TRAVEL;window.scrollTo(0,y);
   fly={t0:performance.now(),dur:dur,a0:a0,da:da,r0:r0,r1:r1,y0:y0,y1:y0+dy,p0:from.pitch,p1:g[3],pT:pT,y:y};S.y=y}
 function turn(dir){var w=where();if(w.k==-2){walkOn(1);return}var k=w.k==-1?(dir>0?0:5):((w.k+dir)%6+6)%6;flyTo(PS[k]);nudge()}
