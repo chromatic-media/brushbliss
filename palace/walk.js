@@ -9,7 +9,7 @@ var D=document,$=function(s){return D.querySelector(s)},$$=function(s){return []
 function clamp(x,a,b){return x<a?a:x>b?b:x} function lerp(a,b,t){return a+(b-a)*t} function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t)} function ease(t){t=clamp(t,0,1);return 1-Math.pow(1-t,3)}
 function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var TRAVEL=10800,S={t:0,y:0,tx:0,ty:0,vw:innerWidth,vh:innerHeight},t0=performance.now(),PI=Math.PI,DEG=PI/180;
+var TRAVEL=21600,S={t:0,y:0,tx:0,ty:0,vw:innerWidth,vh:innerHeight},t0=performance.now(),PI=Math.PI,DEG=PI/180;
 var stage=$('#stage'),glc=$('#gl'),walk=$('#walk');
 
 var ART=[
@@ -51,16 +51,18 @@ function facing(c,w,h,yaw){var rx=Math.cos(yaw)*w/2,rz=-Math.sin(yaw)*w/2;return
    anteroom (z 0..+13.8) | the doors at z=0 | hall (z 0..-6.9) | the rotunda: 8 bays round a centre at z=ZC.
    Bay 0 = the way in from the hall, bay 4 = the moon window straight ahead, the other six hold her paintings. */
 var WH=6.6,RISE=1.7,BAY=6.9,ANTE=2,NBR=8,STEP=PI/4,R=WH*1.042/STEP,HW=R*Math.sin(PI/8),ZE=-BAY,ZC=ZE-R*Math.cos(PI/8),WR=8.8,DHT=R*.8,PT=80*DEG,
-    DW=3.2,DH=5.9,VFOV=74,TILT=.065,DBASE=3.55,ER=.6,EP=.11,Z0=6.4,TH=.34,works=[],lights=[],doorOpen=0;
+    DW=3.2,DH=5.9,VFOV=74,TILT=.065,DBASE=3.55,ER=.6,EP=.11,Z0=10.4,TH=.34,works=[],lights=[],doorOpen=0;
 var BAYS=[5,6,7,1,2,3],A=[],PS=[.26,.36,.46,.6,.7,.8],PE=.15,HOLD=.016;
 function layout(){var a=S.vw/S.vh;
-  if(a>1.15){VFOV=50;DW=4.0;TILT=.015;DBASE=3.75;ER=.8;EP=.035}else if(a>.7){VFOV=62;DW=3.5;TILT=.04;DBASE=3.65;ER=.7;EP=.07}else{VFOV=74;DW=3.2;TILT=.065;DBASE=3.55;ER=.6;EP=.11}
+  if(a>1.15){VFOV=50;DW=4.0;TILT=.015;DBASE=6.9;ER=.8;EP=.035}else if(a>.7){VFOV=62;DW=3.5;TILT=.04;DBASE=7.2;ER=.7;EP=.07}else{VFOV=74;DW=3.2;TILT=.065;DBASE=7.5;ER=.6;EP=.11}
+  Z0=a>1.15?10.4:(a>.7?8.8:7.6);   /* start far enough back to see the whole doorway, its crest and the painted arch */
   TH=Math.tan(VFOV*DEG/2)*a}
 function polar(a,r){return [r*Math.sin(a),ZC+r*Math.cos(a)]}
 function wallPt(a,r,y){return [r*Math.sin(a),y,ZC+r*Math.cos(a)]}
 function build(){
   draw=[];works=[];lights=[];
-  ['bay','win','attic','vault','runner','doorwall','door_l','door_r','chandelier','boss'].forEach(function(n){tex(n,'tex/'+n+'.jpg',false)});
+  for(var ri=0;ri<8;ri++)tex('r_'+ri,'tex/r_'+ri+'.webp',false);
+  ['bay','win','attic','vault','runner','doorwall','door_l','door_r','chandelier','boss','overdoor','arch','lunette'].forEach(function(n){tex(n,'tex/'+n+'.jpg',false)});
   tex('floor','tex/floor.jpg',true);
   ['frame_b','frame_l','orrery','medal'].forEach(function(n){tex(n,'tex/'+n+'.webp',false)});
   ART.forEach(function(a){tex('p_'+a.k,'tex/p_'+a.k+'.jpg',false)});tex('m_mat-stars','tex/m_mat-stars.jpg',false);tex('m_mat-night','tex/m_mat-night.jpg',false);
@@ -71,7 +73,7 @@ function build(){
 
   var zA=ANTE*BAY,b,j,k,q,RM=3.3,rw=HW*.38;
   /* floor: polished parquet over the mirrored room (so it reflects); a carpet runner from the anteroom to the marble star */
-  quad({tex:'floor',floor:1,refl:false,tint:[.74,.74,.74,.74],p:[[-R,0,ZC-R],[R,0,ZC-R],[R,0,zA],[-R,0,zA]],uv:[0,0,2*R/2.6,(zA-ZC+R)/2.6]});
+  quad({tex:'floor',floor:1,refl:false,tint:[.66,.62,.6,.86],p:[[-R,0,ZC-R],[R,0,ZC-R],[R,0,zA],[-R,0,zA]],uv:[0,0,2*R/2.6,(zA-ZC+R)/2.6]});
   for(b=-ANTE;b<=0;b++){var zb=-b*BAY,ze=zb-BAY,fl=((b%2)+2)%2;ZONE=b<0?'a':'i';
     quad({tex:'runner',refl:false,p:[[-rw,.01,ze],[rw,.01,ze],[rw,.01,zb],[-rw,.01,zb]],uv:fl?[0,1,1,0]:[0,0,1,1]});
     quad({tex:'bay',p:[[-HW,WH,zb],[-HW,WH,ze],[-HW,0,ze],[-HW,0,zb]],uv:fl?[1,0,0,1]:[0,0,1,1]});
@@ -89,16 +91,18 @@ function build(){
   /* the doors and the anteroom wall they sit in */
   ZONE='d';var hd=DW/2,dwq=function(xa,xb,ya,yb){return {tex:'doorwall',p:[[xa,yb,0],[xb,yb,0],[xb,ya,0],[xa,ya,0]],uv:[(xa+HW)/(2*HW),1-yb/WH,(xb+HW)/(2*HW),1-ya/WH]}};
   quad(dwq(-HW,-hd,0,WH));quad(dwq(hd,HW,0,WH));quad(dwq(-hd,hd,DH,WH));
-  quad({tex:'doorwall',p:[[-HW,WH+RISE,0],[HW,WH+RISE,0],[HW,WH,0],[-HW,WH,0]],uv:[0,0,1,.07]});
+  quad({tex:'lunette',gain:1.05,p:[[-HW,WH+RISE,.002],[HW,WH+RISE,.002],[HW,WH,.002],[-HW,WH,.002]],uv:[0,0,1,1]});
   var BT=[.78,.74,.68,1];
-  quad({tex:'brass',tint:BT,p:[[-hd-.09,DH+.1,.015],[hd+.09,DH+.1,.015],[hd+.09,DH,.015],[-hd-.09,DH,.015]]});
-  quad({tex:'brass',tint:BT,p:[[-hd-.09,DH,.015],[-hd,DH,.015],[-hd,0,.015],[-hd-.09,0,.015]]});quad({tex:'brass',tint:BT,p:[[hd,DH,.015],[hd+.09,DH,.015],[hd+.09,0,.015],[hd,0,.015]]});
+  var AW=.24;quad({tex:'overdoor',gain:1.05,p:[[-hd-AW,WH,.016],[hd+AW,WH,.016],[hd+AW,DH-.07,.016],[-hd-AW,DH-.07,.016]]});
+  quad({tex:'arch',gain:1.0,p:[[-hd-AW,DH,.015],[-hd,DH,.015],[-hd,0,.015],[-hd-AW,0,.015]],uv:[0,0,1,1]});quad({tex:'arch',gain:1.0,p:[[hd,DH,.015],[hd+AW,DH,.015],[hd+AW,0,.015],[hd,0,.015]],uv:[1,0,0,1]});
+  /* soft shadow where the doorcase meets the wall, so it stands out instead of looking pasted on */
+  quad({tex:'shade',mode:'a',lit:0,tint:[1,1,1,.55],p:[[-hd-AW-.35,WH,.012],[hd+AW+.35,WH,.012],[hd+AW+.35,0,.012],[-hd-AW-.35,0,.012]]});
   quad({tex:'door_l',gain:1.05,p:function(){var a=doorOpen*1.92,c=Math.cos(a)*hd,s=Math.sin(a)*hd;return [[-hd,DH,0],[-hd+c,DH,-s],[-hd+c,0,-s],[-hd,0,0]]}});
-  quad({tex:'door_r',gain:1.05,p:function(){var a=doorOpen*1.92,c=Math.cos(a)*hd,s=Math.sin(a)*hd;return [[hd-c,DH,-s],[hd,DH,0],[hd,0,0],[hd-c,0,-s]]}});ZONE='i';
+  quad({tex:'door_r',gain:1.05,p:function(){var a=doorOpen*1.92,c=Math.cos(a)*hd,s=Math.sin(a)*hd;var o=.018*(1-doorOpen);return [[hd-c-o,DH,-s+.004],[hd,DH,.004],[hd,0,.004],[hd-c-o,0,-s+.004]]}});ZONE='i';
 
   /* two of her yoga mats hang in the hall like tapestries */
   [[-1,'m_mat-stars'],[1,'m_mat-night']].forEach(function(m){var s=m[0],x=s*(HW-.05),yw=-s*PI/2,z=ZE/2;
-    quad({tex:'shade',mode:'a',lit:0,p:facing([x-s*.012,3.05,z],1.9,4.5,yw)});quad({tex:m[1],gain:1.15,p:facing([x-s*.03,3.05,z],1.22,3.66,yw)});quad({tex:'brass',lit:0,p:facing([x-s*.05,4.93,z],1.5,.09,yw)})});
+    quad({tex:'shade',mode:'a',lit:0,refl:false,p:facing([x-s*.012,3.05,z],1.9,4.5,yw)});quad({tex:m[1],gain:1.15,refl:false,p:facing([x-s*.03,3.05,z],1.22,3.66,yw)});quad({tex:'brass',lit:0,refl:false,p:facing([x-s*.05,4.93,z],1.5,.09,yw)})});
 
   /* the rotunda: curved wall bays (someone facing a bay has its larger angle on their left), the band above, the dome */
   var SUB=8;
@@ -113,7 +117,7 @@ function build(){
     var e=.16,xa2=(HW-e)*Math.cos(ta),xb2=(HW-e)*Math.cos(tb),ya2=WH+(RISE-e)*Math.sin(ta),yb2=WH+(RISE-e)*Math.sin(tb),z=ZE-.02;
     av.push(xa,ya,z,0,0, xb,yb,z,1,0, xb2,yb2,z,1,1, xa,ya,z,0,0, xb2,yb2,z,1,1, xa2,ya2,z,0,1)}
   tris({tex:'attic',gain:.95,v:sv});tris({tex:'brass',lit:.4,v:av});
-  [-1,1].forEach(function(s){var x=s*HW;quad({tex:'brass',lit:.4,p:[[x-s*.16,WH,ZE-.02],[x,WH,ZE-.02],[x,0,ZE-.02],[x-s*.16,0,ZE-.02]]})});
+  [-1,1].forEach(function(s){var x=s*HW;quad({tex:'arch',lit:.55,p:[[x-s*.22,WH,ZE-.02],[x,WH,ZE-.02],[x,0,ZE-.02],[x-s*.22,0,ZE-.02]],uv:s<0?[0,0,1,1]:[1,0,0,1]})});
   /* the dome: coffers that grow smaller towards the top (rows follow the narrowing circle), mirrored at every repeat so the seams meet */
   var ph=[],vv=[],NP=44,acc=0;for(k=0;k<=NP;k++){var f=PT*k/NP;if(k>0){var fm=f-PT/NP/2,ds=Math.hypot(R*Math.sin(fm),DHT*Math.cos(fm))*PT/NP;acc+=ds/(STEP*R*Math.cos(fm))}ph.push(f);vv.push(acc)}
   var rows=[];for(k=0;k<NP;k++){var va2=vv[k],vb2=vv[k+1],fa=ph[k],fb=ph[k+1],cuts=[[fa,va2]];for(var n=Math.floor(va2)+1;n<vb2;n++)cuts.push([lerp(fa,fb,(n-va2)/(vb2-va2)),n]);cuts.push([fb,vb2]);
@@ -142,9 +146,9 @@ function build(){
   quad({tex:'glow',mode:'add',lit:0,refl:false,tint:[.5,.42,.28,1],fade:function(){return still?.7:.6+.15*Math.sin(S.t*.9)},p:function(){return facing([0,OH*.72,ZC],3.4,3.4,cam.yaw)}});
 
   /* her paintings round the wall, each in a gilt frame under its own picture light */
-  ART.forEach(function(a,i){var jb=BAYS[i],th=jb*STEP,yw=th+PI,rx=Math.cos(yw),rz=-Math.sin(yw),land=a.r>1.2,w=land?2.05:(a.r>.9?1.4:1.16),h=w/a.r,fr=land?'frame_l':'frame_b',hole=land?[.1821,.2217,.1726,.2217]:[.1598,.1258,.1626,.1268];
-    var fw=w/(1-hole[0]-hole[2]),fh=h/(1-hole[1]-hole[3]);if(fh>2.3){var sc=2.3/fh;w*=sc;h*=sc;fw*=sc;fh*=sc}
-    var cy=3.02,sag=fw*fw/(8*R),at=function(d,y){return wallPt(th,R-sag-d,y==null?cy:y)},c=at(.05);
+  ART.forEach(function(a,i){var jb=BAYS[i],th=jb*STEP,yw=th+PI,rx=Math.cos(yw),rz=-Math.sin(yw),land=a.r>1.2,w=land?2.55:(a.r>.9?1.75:1.45),h=w/a.r,fr=land?'frame_l':'frame_b',hole=land?[.1821,.2217,.1726,.2217]:[.1598,.1258,.1626,.1268];
+    var fw=w/(1-hole[0]-hole[2]),fh=h/(1-hole[1]-hole[3]);if(fh>2.9){var sc=2.9/fh;w*=sc;h*=sc;fw*=sc;fh*=sc}
+    var cy=3.15,sag=fw*fw/(8*R),at=function(d,y){return wallPt(th,R-sag-d,y==null?cy:y)},c=at(.05);
     var dist=Math.max(DBASE,fw/(2*TH*.86));
     works.push({a:a,i:i,th:th,yw:yw,r:[rx,rz],c:c,fw:fw,fh:fh,land:land,rc:R-sag-.05-dist,bell:0});
     quad({tex:'shade',mode:'a',lit:0,p:facing(at(.012),fw*1.35,fh*1.3,yw)});
@@ -152,7 +156,8 @@ function build(){
     quad({tex:'p_'+a.k,gain:1.5,lit:.55,p:facing(pc,w*1.02,h*1.02,yw)});
     quad({tex:fr,mode:'a',gain:1.25,lit:.7,p:facing(c,fw,fh,yw)});
     quad({tex:'brass',lit:0,p:facing(at(.09,cy+fh*.5+.24),Math.min(.62,fw*.5),.055,yw)});
-    quad({tex:'beam',mode:'add',lit:0,tint:[.55,.5,.4,1],p:facing(at(.07,cy+.02),fw*1.5,fh+.44,yw)})});
+    quad({tex:'beam',mode:'add',lit:0,tint:[.22,.2,.16,1],p:facing(at(.07,cy+.02),fw*1.5,fh+.44,yw)})});
+  for(j=0;j<NBR;j++){var tr=j*STEP,yr=tr+PI;quad({tex:'r_'+j,mode:'a',lit:.35,gain:1.0,p:facing(wallPt(tr,R-.06,7.47),1.18,1.18,yr)})}
   A=BAYS.map(function(jb){return (jb<4?jb+8:jb)*STEP});   // 225, 270, 315, 405, 450, 495 degrees: always increasing, so the view always turns left
 }
 function initGL(){
@@ -161,11 +166,11 @@ function initGL(){
   prog=gl.createProgram();
   gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec2 uv;uniform mat4 m;uniform float flip;varying vec2 v;varying float d;varying vec3 wp;void main(){wp=p;gl_Position=m*vec4(p.x,p.y*flip,p.z,1.);v=uv;d=gl_Position.w;}'));
   gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision highp float;uniform sampler2D t;uniform vec4 tint;uniform vec3 fogc;uniform vec2 res;uniform float add,lit,gain;uniform vec3 lp['+NL+'];uniform float lw['+NL+'];varying vec2 v;varying float d;varying vec3 wp;'+
-    'vec3 sh(vec3 x){vec3 k=vec3(.66);return mix(x,1.-(1.-k)*exp(-(x-k)/(1.-k)),step(k,x));}'+
+    'vec3 sh(vec3 x){vec3 k=vec3(.58);return mix(x,1.-(1.-k)*exp(-(x-k)/(1.-k)),step(k,x));}'+
     'void main(){vec4 c=texture2D(t,v)*tint;float f=clamp((d-16.)/82.,0.,1.);f=f*f*(3.-2.*f);'+
-    'float l=0.;for(int i=0;i<'+NL+';i++){vec3 q=wp-lp[i];l+=lw[i]/(1.+.055*dot(q,q));}'+
-    'vec3 light=mix(vec3(1.),vec3(.15,.12,.14)+vec3(.98,.87,.75)*min(l,1.1),lit)*gain;'+
-    'vec2 sq=gl_FragCoord.xy/res-.5;float vg=1.-.36*smoothstep(.3,.82,length(sq));'+
+    'float l=0.;for(int i=0;i<'+NL+';i++){vec3 q=wp-lp[i];l+=lw[i]/(1.+.022*dot(q,q));}'+
+    'vec3 light=mix(vec3(1.),vec3(.40,.36,.36)+vec3(.62,.56,.50)*min(l,1.2),lit)*gain;'+
+    'vec2 sq=gl_FragCoord.xy/res-.5;float vg=1.-.08*smoothstep(.45,.9,length(sq));'+
     'if(add>.5){gl_FragColor=vec4(c.rgb*(1.-f)*vg,0.);}else{gl_FragColor=vec4(mix(sh(c.rgb*light),fogc*c.a,f)*vg,c.a);}}'));
   gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   ['m','flip','tint','fogc','add','lit','gain','lp','lw','res'].forEach(function(n){U[n]=gl.getUniformLocation(prog,n)});
@@ -223,9 +228,9 @@ function frameAt(live){
   else{cur.x=lerp(cur.x,g[0],.12);cur.z=lerp(cur.z,g[1],.12);cur.yaw=lerp(cur.yaw,tyaw,.1);cur.pitch=lerp(cur.pitch,tpitch,.08);cur.door=lerp(cur.door,tdoor,.12)}
   cam.x=cur.x;cam.z=cur.z;cam.yaw=cur.yaw;cam.pitch=cur.pitch;cam.y=2.7+(still?0:Math.sin((cur.z+cur.x)*1.9)*.025);doorOpen=cur.door;
   if(ok)render();
-  intro.style.opacity=(1-smooth(p/.045)).toFixed(3);intro.style.transform='translateY('+(-p*900)+'px) scale('+(1+p*4)+')';
+  intro.style.opacity=(1-smooth(p/.018)).toFixed(3);intro.style.transform='translateY('+(-p*900)+'px) scale('+(1+p*4)+')';
   hint.style.opacity=(1-smooth(p/.02)).toFixed(3);hint.style.visibility=p>.03?'hidden':'visible';$('#bk').style.display=p>.02?'':'none';$('#fw').style.display=p>.02?'':'none';
-  var ro=smooth((p-.105)/.03)*(1-smooth((p-.19)/.025));room.style.opacity=ro.toFixed(3);room.style.transform='translateY('+((1-ro)*20)+'px)';
+  var ro=smooth((p-.115)/.02)*(1-smooth((p-.185)/.012));room.style.opacity=ro.toFixed(3);room.style.transform='translateY('+((1-ro)*20)+'px)';
   var oo=smooth((p-.93)/.05);obs.style.opacity=oo.toFixed(3);obs.style.transform='translateY('+((1-oo)*20)+'px)';
   pl.forEach(function(o){var e=o.e,op=ok?smooth((e.bell-.45)/.4):0;if(op<.02){o.d.style.opacity=0;o.d.style.pointerEvents='none';o.h.style.display='none';return}
     var rx=e.r[0],rz=e.r[1],b=proj([e.c[0],e.c[1]-e.fh*.5-.2,e.c[2]]),tl=proj([e.c[0]-rx*e.fw/2,e.c[1]+e.fh*.5,e.c[2]-rz*e.fw/2]),br=proj([e.c[0]+rx*e.fw/2,e.c[1]-e.fh*.5,e.c[2]+rz*e.fw/2]),wd=o.d.offsetWidth,sc=clamp(S.vw/470,.8,1.25);
@@ -244,13 +249,14 @@ function frameAt(live){
 /* ---------------- walking by click, tap or key: calm, one stop at a time ---------------- */
 var walking=null,target=null;
 function stops(){var top=walk.offsetTop,a=[0,PE].concat(PS,[1]);return a.map(function(q){return top+q*TRAVEL}).concat([$('#state').offsetTop])}
-function goTo(y){var y0=window.scrollY,d=y-y0;if(Math.abs(d)<4)return;var dur=clamp(Math.abs(d)/.45,3000,6400),st=performance.now();walking=st;target=y;
-  (function step(now){if(walking!==st)return;var k=clamp((now-st)/dur,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;window.scrollTo(0,y0+d*e);if(k<1)requestAnimationFrame(step);else{walking=null;target=null}})(st)}
+function goTo(y){var y0=window.scrollY,d=y-y0;if(Math.abs(d)<4)return;var dur=clamp(Math.abs(d)/.45,4500,13000),st=performance.now();walking=st;target=y;
+  (function step(now){if(walking!==st)return;var k=clamp((now-st)/dur,0,1),e=k;window.scrollTo(0,y0+d*e);if(k<1)requestAnimationFrame(step);else{walking=null;target=null}})(st)}
 function walkOn(dir){var a=stops(),y=walking&&target!=null?target:window.scrollY,i;if(dir>0){for(i=0;i<a.length;i++)if(a[i]>y+24){goTo(a[i]);return}}else{for(i=a.length-1;i>=0;i--)if(a[i]<y-24){goTo(a[i]);return}}}
 ['wheel','touchstart'].forEach(function(n){window.addEventListener(n,function(){walking=null;target=null},{passive:true})});
 $('#fw').addEventListener('click',function(e){e.stopPropagation();walkOn(1)});$('#bk').addEventListener('click',function(e){e.stopPropagation();walkOn(-1)});
 $('#enter').addEventListener('click',function(e){e.stopPropagation();walkOn(1)});
-stage.addEventListener('click',function(e){if(e.target.closest('.plate,.hit,#ctl,.bar'))return;walkOn(1)});
+/* a click or tap at the doors still walks you in; once inside, only Walk on / Back / keys / scrolling move you */
+stage.addEventListener('click',function(e){if(e.target.closest('.plate,.hit,#ctl,.bar'))return;var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p<.02)walkOn(1)});
 window.addEventListener('keydown',function(e){if(look.classList.contains('on')){if(e.key=='Escape')closeLook();return}
   if(e.key=='ArrowDown'||e.key=='ArrowRight'||e.key==' '||e.key=='Enter'||e.key=='PageDown'){e.preventDefault();walkOn(1)}else if(e.key=='ArrowUp'||e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();walkOn(-1)}});
 

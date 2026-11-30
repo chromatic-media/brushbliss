@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1a060b">
-<title>Brush Bliss Arts — at the Palace</title>
+<title>Brush Bliss — at the Palace</title>
 <link rel="icon" href="img/logo_seal.png">
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cormorant+SC:wght@500;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +17,7 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 .gilt{background:linear-gradient(180deg,var(--g1) 0,#f1cf78 34%,var(--g2) 58%,#a9781f 80%,#f2d488 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(50,25,0,.95)) drop-shadow(0 4px 10px rgba(0,0,0,.6))}
 
 /* ---------- the walk: a real 3D gallery you move through by scrolling ---------- */
-#walk{position:relative;height:calc(100vh + 10800px);height:calc(100svh + 10800px)}
+#walk{position:relative;height:calc(100vh + 21600px);height:calc(100svh + 21600px)}
 #stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#070b20 url(img/gallery.jpg) center/cover}
 #stage.live{background:#08020a}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -31,27 +31,31 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 #hint span{pointer-events:auto;cursor:pointer}
 #hint em{display:block;margin-top:12px;font-style:italic;font-weight:600;font-size:16.5px;color:#fff3d6;text-shadow:0 1px 6px #000,0 0 2px #000}
 #ctl{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;z-index:6;will-change:opacity}
-#ctl button{font-family:var(--sc);font-weight:700;font-size:16px;letter-spacing:.14em;color:#2a1703;border:0;border-radius:999px;padding:13px 26px 14px;cursor:pointer;
-  background:linear-gradient(180deg,#fbeab5,#dcae48 48%,#b88727 54%,#f3d98f);box-shadow:0 0 0 2px #6b430c,0 10px 22px rgba(0,0,0,.55)}
-#ctl #bk{background:rgba(20,6,10,.72);color:var(--g1);box-shadow:0 0 0 1.5px var(--g2),0 10px 22px rgba(0,0,0,.55)}
+#ctl button,#hint span{font-family:var(--sc);font-weight:600;font-size:15px;letter-spacing:.2em;color:#f0d792;border:0;border-radius:6px;padding:13px 28px 13px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(44,12,22,.92),rgba(22,6,12,.94));box-shadow:inset 0 0 0 1px rgba(214,178,98,.9),inset 0 0 0 4px rgba(22,6,12,.94),inset 0 0 0 5px rgba(214,178,98,.4),0 8px 24px rgba(0,0,0,.38);transition:box-shadow .3s,color .3s}
+#ctl button:hover,#hint span:hover{color:#fff1c8;box-shadow:inset 0 0 0 1px #e9cd85,inset 0 0 0 4px rgba(22,6,12,.94),inset 0 0 0 5px rgba(233,205,133,.7),0 10px 28px rgba(0,0,0,.45)}
+#ctl #bk{color:#cdb47a}
 #ctl button:focus-visible,#hint span:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#intro{top:17%}
-#intro small{display:block;font-family:var(--sc);font-weight:700;font-size:16px;letter-spacing:.34em;color:#4a2f08}
-#intro b{display:block;font-family:var(--script);font-weight:400;font-size:clamp(58px,17vw,104px);line-height:1.05;padding:0 .1em .12em;background:linear-gradient(180deg,#9a1a2c,#5e0c18 70%,#7c1322);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.8)) drop-shadow(0 6px 10px rgba(90,60,10,.25))}
+#intro{top:auto;bottom:calc(9% + 128px);width:max-content;max-width:92vw;margin:0 auto;padding:22px 40px 10px}
+#intro::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:8px;background:linear-gradient(180deg,rgba(58,10,24,.93),rgba(30,6,14,.93));border:1.5px solid #c9a24f;box-shadow:inset 0 0 0 5px rgba(30,6,14,.93),inset 0 0 0 6px rgba(201,162,79,.55),0 14px 40px rgba(0,0,0,.4)}
+#intro small{display:block;font-family:var(--sc);font-weight:600;font-size:15px;letter-spacing:.38em;color:#f1d892}
+#intro b{display:block;white-space:nowrap;font-family:var(--script);font-weight:400;font-size:clamp(44px,12.5vw,104px);line-height:1.05;padding:0 .1em .12em;background:linear-gradient(180deg,#fff0c4,#e3bd6a 45%,#b8892f 60%,#f2d58c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 #hint{bottom:9%}
-#hint span{display:inline-block;padding:11px 26px 12px;font-family:var(--sc);font-weight:700;font-size:16px;letter-spacing:.16em;color:#2a1703;background:linear-gradient(180deg,#fbeab5,#dcae48 48%,#b88727 54%,#f3d98f);border-radius:999px;box-shadow:0 0 0 2px #6b430c,0 10px 22px rgba(0,0,0,.5)}
+#hint span{display:inline-block}
 #hint i{display:block;width:16px;height:16px;margin:14px auto 0;border-right:2.5px solid var(--g1);border-bottom:2.5px solid var(--g1);transform:rotate(45deg);animation:nod 1.6s ease-in-out infinite}
 @keyframes nod{0%,100%{transform:translateY(0) rotate(45deg);opacity:.4}50%{transform:translateY(9px) rotate(45deg);opacity:1}}
 #room,#obs{top:13%}
-.cap::before{content:'';position:absolute;left:-10%;right:-10%;top:-46px;bottom:-56px;z-index:-1;background:radial-gradient(closest-side,rgba(14,3,7,.72),rgba(14,3,7,.4) 55%,rgba(14,3,7,0))}
+.cap::before{content:'';position:absolute;left:-7%;right:-7%;top:-16px;bottom:-8px;z-index:-1;border-radius:8px;background:linear-gradient(180deg,rgba(58,10,24,.94),rgba(30,6,14,.94));border:1.5px solid #c9a24f;box-shadow:inset 0 0 0 5px rgba(30,6,14,.94),inset 0 0 0 6px rgba(201,162,79,.55),0 12px 34px rgba(0,0,0,.45)}
+#room.cap small{color:#f1d892;text-shadow:none}
+#room.cap{width:max-content;max-width:92vw;margin:0 auto;padding:0 30px}
 .cap small{display:block;font-family:var(--sc);font-weight:600;font-size:14px;letter-spacing:.32em;color:#fff;text-shadow:0 2px 8px #000}
 .cap b{display:block;font-family:var(--script);font-weight:400;font-size:clamp(46px,13.5vw,88px);line-height:1.05;padding:0 .1em .12em}
 .cap p{font-style:italic;font-size:19px;margin:2px auto 0;max-width:17em;text-shadow:0 2px 8px #000}
 /* nameplates that follow each painting */
-.plate{position:absolute;left:0;top:0;transform-origin:50% 0;padding:7px 16px 8px;text-align:center;color:#2a1703;line-height:1.15;white-space:nowrap;cursor:pointer;will-change:transform,opacity;
-  background:linear-gradient(180deg,#f7e4a6,#d6a943 45%,#b98a2b 55%,#efd389);border-radius:3px;box-shadow:0 2px 0 #6b430c,0 8px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7)}
-.plate b{display:block;font-family:var(--sc);font-weight:700;font-size:15px;letter-spacing:.03em}
-.plate span{font-style:italic;font-weight:600;font-size:14px}
+.plate{position:absolute;left:0;top:0;transform-origin:50% 0;padding:9px 20px 10px;text-align:center;color:#f0d792;line-height:1.15;white-space:nowrap;cursor:pointer;will-change:transform,opacity;
+  background:linear-gradient(180deg,rgba(52,11,22,.94),rgba(26,6,13,.95));border-radius:6px;box-shadow:inset 0 0 0 1px rgba(214,178,98,.9),inset 0 0 0 4px rgba(26,6,13,.95),inset 0 0 0 5px rgba(214,178,98,.4),0 8px 18px rgba(0,0,0,.4)}
+.plate b{display:block;font-family:var(--sc);font-weight:600;font-size:15px;letter-spacing:.08em;color:#f3dc9c}
+.plate span{font-style:italic;font-weight:500;font-size:14px;color:#d9c08a}
 .hit{position:absolute;left:0;top:0;cursor:pointer;border-radius:4px}
 /* stepping up to one painting */
 #look{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;background:radial-gradient(85% 75% at 50% 42%,rgba(0,0,0,0) 35%,rgba(22,2,6,.62)) ,url(img/silk.jpg) center/cover no-repeat,#6b1118}
@@ -108,7 +112,7 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="veil"></div>
-    <div class="ov" id="intro"><small>BRUSH BLISS ARTS</small><b>at the Palace</b></div>
+    <div class="ov" id="intro"><small>BRUSH BLISS</small><b>at the Palace</b></div>
     <div class="ov" id="hint"><span id="enter" role="button" tabindex="0">DO COME IN</span><em>Tap the doors, or scroll</em><i></i></div>
     <div class="ov cap" id="room"><small>THIS WAY, IF YOU PLEASE</small><b class="gilt">The Rotunda</b></div>
     <div class="ov cap" id="obs"><small>UNDER THE DOME</small><b class="gilt">The Observatory</b><p>She paints what is up there. Do carry on: the State Rooms are just through here.</p></div>
@@ -132,7 +136,7 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
   <div class="cut" id="cut">
     <h3>COURT CIRCULAR</h3>
     <div class="dl">THE PALACE, <i>This Evening</i></div>
-    <p>A collection of small paintings by <b>Brush Bliss Arts</b> was hung in the Rotunda to-day. Moons, stars and several mountains were observed.</p>
+    <p>A collection of small paintings by <b>Brush Bliss</b> was hung in the Rotunda to-day. Moons, stars and several mountains were observed.</p>
     <p>The pictures were looked at for some time and pronounced <b>Rather Good</b>. A second look was taken. Tea was had.</p>
     <p>It is understood that each painting is the only one of its kind.</p>
   </div>
@@ -140,13 +144,13 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 <section class="tray">
   <h2 class="h gilt"><small style="color:#fff;-webkit-text-fill-color:#fff">SHOULD YOU CARE TO TAKE ONE HOME</small>It will be brought round</h2>
   <div class="sv" id="sv"><img src="img/salver.webp" alt="A silver salver with a card on it"><a href="https://www.etsy.com/shop/brushblissarts"><i>Shop on Etsy</i><b>THE PAINTER · ENQUIRIES</b></a><i class="glint" id="glint"></i></div>
-  <p class="small">Brush Bliss Arts is one painter’s studio. The Palace is make-believe, there is no royal connection, and every painting is quite real.</p>
+  <p class="small">Brush Bliss is one painter’s studio. The Palace is make-believe, there is no royal connection, and every painting is quite real.</p>
   <p class="links">PAINTINGS · YOGA MATS · THE PAINTER</p>
 </section>
 
 <div id="look"><div class="fr" id="lookfr"><div class="in"><img id="lookimg" alt=""></div></div><h3 class="gilt" id="lookt"></h3><p id="lookp"></p>
   <div class="row"><a class="go" href="https://www.etsy.com/shop/brushblissarts">BUY ON ETSY</a><span class="back" id="lookx">STEP BACK</span></div></div>
 
-<script src="walk.js?v=8"></script>
+<script src="walk.js?v=18"></script>
 </body>
 </html>
