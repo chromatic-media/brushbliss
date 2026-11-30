@@ -54,7 +54,7 @@ var WH=6.6,RISE=1.7,BAY=6.9,ANTE=2,NBR=8,STEP=PI/4,R=WH*1.042/STEP,HW=R*Math.sin
     DW=3.2,DH=5.9,VFOV=74,TILT=.065,DBASE=3.55,ER=.6,EP=.11,Z0=10.4,TH=.34,works=[],lights=[],doorOpen=0;
 var BAYS=[5,6,7,1,2,3],A=[],PS=[.26,.36,.46,.6,.7,.8],PE=.15,HOLD=.016;
 function layout(){var a=S.vw/S.vh;
-  if(a>1.15){VFOV=50;DW=4.0;TILT=.015;DBASE=6.9;ER=.8;EP=.035}else if(a>.7){VFOV=62;DW=3.5;TILT=.04;DBASE=7.2;ER=.7;EP=.07}else{VFOV=74;DW=3.2;TILT=.065;DBASE=7.5;ER=.6;EP=.11}
+  if(a>1.15){VFOV=50;DW=4.0;TILT=.015;DBASE=6.2;ER=.8;EP=.035}else if(a>.7){VFOV=62;DW=3.5;TILT=.04;DBASE=6.5;ER=.7;EP=.07}else{VFOV=74;DW=3.2;TILT=.065;DBASE=6.1;ER=.6;EP=.11}
   Z0=a>1.15?10.4:(a>.7?8.8:7.6);   /* start far enough back to see the whole doorway, its crest and the painted arch */
   TH=Math.tan(VFOV*DEG/2)*a}
 function polar(a,r){return [r*Math.sin(a),ZC+r*Math.cos(a)]}
@@ -146,9 +146,9 @@ function build(){
   quad({tex:'glow',mode:'add',lit:0,refl:false,tint:[.5,.42,.28,1],fade:function(){return still?.7:.6+.15*Math.sin(S.t*.9)},p:function(){return facing([0,OH*.72,ZC],3.4,3.4,cam.yaw)}});
 
   /* her paintings round the wall, each in a gilt frame under its own picture light */
-  ART.forEach(function(a,i){var jb=BAYS[i],th=jb*STEP,yw=th+PI,rx=Math.cos(yw),rz=-Math.sin(yw),land=a.r>1.2,w=land?2.55:(a.r>.9?1.75:1.45),h=w/a.r,fr=land?'frame_l':'frame_b',hole=land?[.1821,.2217,.1726,.2217]:[.1598,.1258,.1626,.1268];
-    var fw=w/(1-hole[0]-hole[2]),fh=h/(1-hole[1]-hole[3]);if(fh>2.9){var sc=2.9/fh;w*=sc;h*=sc;fw*=sc;fh*=sc}
-    var cy=3.15,sag=fw*fw/(8*R),at=function(d,y){return wallPt(th,R-sag-d,y==null?cy:y)},c=at(.05);
+  ART.forEach(function(a,i){var jb=BAYS[i],th=jb*STEP,yw=th+PI,rx=Math.cos(yw),rz=-Math.sin(yw),land=a.r>1.2,w=land?3.7:(a.r>.9?3.0:2.6),h=w/a.r,fr=land?'frame_l':'frame_b',hole=land?[.1821,.2217,.1726,.2217]:[.1598,.1258,.1626,.1268];
+    var fw=w/(1-hole[0]-hole[2]),fh=h/(1-hole[1]-hole[3]);if(fh>4.3){var sc=4.3/fh;w*=sc;h*=sc;fw*=sc;fh*=sc}
+    var cy=3.38,sag=fw*fw/(8*R),at=function(d,y){return wallPt(th,R-sag-d,y==null?cy:y)},c=at(.05);
     var dist=Math.max(DBASE,fw/(2*TH*.86));
     works.push({a:a,i:i,th:th,yw:yw,r:[rx,rz],c:c,fw:fw,fh:fh,land:land,rc:R-sag-.05-dist,bell:0});
     quad({tex:'shade',mode:'a',lit:0,p:facing(at(.012),fw*1.35,fh*1.3,yw)});
@@ -219,20 +219,25 @@ $('#lookx').addEventListener('click',closeLook);look.addEventListener('click',fu
 
 var intro=$('#intro'),hint=$('#hint'),room=$('#room'),obs=$('#obs'),cur=null;
 function bell(d){return 1-smooth((Math.abs(d)-.017)/.04)}
+var fly=null;function wrapA(d){return ((d+PI)%(2*PI)+2*PI)%(2*PI)-PI}
 function frameAt(live){
   var top=walk.offsetTop,p=clamp((S.y-top)/TRAVEL,0,1),t=S.t;
+  if(fly&&(!live||Math.abs(S.y-fly.y)>6))fly=null;   /* the visitor scrolled: hand back to the scroll */
   var g=path(p),tdoor=Math.max(smooth(p/.05),(p<.01?1:0)*(still?.05:.045+.012*Math.sin(t*1.3)));
   works.forEach(function(w,k){w.bell=bell(p-PS[k])});
   var tyaw=g[2]+S.tx*.08,tpitch=g[3]+S.ty*-.06;
-  if(!cur||!live)cur={x:g[0],z:g[1],yaw:tyaw,pitch:tpitch,door:tdoor};
-  else{cur.x=lerp(cur.x,g[0],.12);cur.z=lerp(cur.z,g[1],.12);cur.yaw=lerp(cur.yaw,tyaw,.1);cur.pitch=lerp(cur.pitch,tpitch,.08);cur.door=lerp(cur.door,tdoor,.12)}
+  if(fly&&cur){var fk=clamp((performance.now()-fly.t0)/fly.dur,0,1),fe=.5-.5*Math.cos(PI*fk),fa=fly.a0+fly.da*fe,fr=lerp(fly.r0,fly.r1,fe);
+    cur.x=fr*Math.sin(fa);cur.z=ZC+fr*Math.cos(fa);cur.yaw=lerp(fly.y0,fly.y1,fe)+S.tx*.08;cur.pitch=lerp(fly.p0,fly.p1,fe)+S.ty*-.06;cur.door=lerp(cur.door,tdoor,.12);
+    if(fk>=1)fly=null}
+  else if(!cur||!live)cur={x:g[0],z:g[1],yaw:tyaw,pitch:tpitch,door:tdoor};
+  else{cur.yaw=tyaw+wrapA(cur.yaw-tyaw);cur.x=lerp(cur.x,g[0],.12);cur.z=lerp(cur.z,g[1],.12);cur.yaw=lerp(cur.yaw,tyaw,.1);cur.pitch=lerp(cur.pitch,tpitch,.08);cur.door=lerp(cur.door,tdoor,.12)}
   cam.x=cur.x;cam.z=cur.z;cam.yaw=cur.yaw;cam.pitch=cur.pitch;cam.y=2.7+(still?0:Math.sin((cur.z+cur.x)*1.9)*.025);doorOpen=cur.door;
   if(ok)render();
   intro.style.opacity=(1-smooth(p/.018)).toFixed(3);intro.style.transform='translateY('+(-p*900)+'px) scale('+(1+p*4)+')';
-  hint.style.opacity=(1-smooth(p/.02)).toFixed(3);hint.style.visibility=p>.03?'hidden':'visible';$('#bk').style.display=p>.02?'':'none';$('#fw').style.display=p>.02?'':'none';
+  hint.style.opacity=(1-smooth(p/.02)).toFixed(3);hint.style.visibility=p>.03?'hidden':'visible';controls(p);
   var ro=smooth((p-.115)/.02)*(1-smooth((p-.185)/.012));room.style.opacity=ro.toFixed(3);room.style.transform='translateY('+((1-ro)*20)+'px)';
   var oo=smooth((p-.93)/.05);obs.style.opacity=oo.toFixed(3);obs.style.transform='translateY('+((1-oo)*20)+'px)';
-  pl.forEach(function(o){var e=o.e,op=ok?smooth((e.bell-.45)/.4):0;if(op<.02){o.d.style.opacity=0;o.d.style.pointerEvents='none';o.h.style.display='none';return}
+  pl.forEach(function(o){var e=o.e,op=ok&&!fly?smooth((e.bell-.45)/.4):0;if(op<.02){o.d.style.opacity=0;o.d.style.pointerEvents='none';o.h.style.display='none';return}
     var rx=e.r[0],rz=e.r[1],b=proj([e.c[0],e.c[1]-e.fh*.5-.2,e.c[2]]),tl=proj([e.c[0]-rx*e.fw/2,e.c[1]+e.fh*.5,e.c[2]-rz*e.fw/2]),br=proj([e.c[0]+rx*e.fw/2,e.c[1]-e.fh*.5,e.c[2]+rz*e.fw/2]),wd=o.d.offsetWidth,sc=clamp(S.vw/470,.8,1.25);
     var x=clamp(b.x,wd*sc/2+6,S.vw-wd*sc/2-6),py=Math.min(b.y,S.vh-100-o.d.offsetHeight*sc);
     o.d.style.opacity=op.toFixed(3);o.d.style.pointerEvents=op>.5?'auto':'none';o.d.style.transform='translate('+(x-wd/2).toFixed(1)+'px,'+py.toFixed(1)+'px) scale('+sc.toFixed(3)+')';
@@ -253,12 +258,57 @@ function goTo(y){var y0=window.scrollY,d=y-y0;if(Math.abs(d)<4)return;var dur=cl
   (function step(now){if(walking!==st)return;var k=clamp((now-st)/dur,0,1),e=k;window.scrollTo(0,y0+d*e);if(k<1)requestAnimationFrame(step);else{walking=null;target=null}})(st)}
 function walkOn(dir){var a=stops(),y=walking&&target!=null?target:window.scrollY,i;if(dir>0){for(i=0;i<a.length;i++)if(a[i]>y+24){goTo(a[i]);return}}else{for(i=a.length-1;i>=0;i--)if(a[i]<y-24){goTo(a[i]);return}}}
 ['wheel','touchstart'].forEach(function(n){window.addEventListener(n,function(){walking=null;target=null},{passive:true})});
-$('#fw').addEventListener('click',function(e){e.stopPropagation();walkOn(1)});$('#bk').addEventListener('click',function(e){e.stopPropagation();walkOn(-1)});
+$('#fw').addEventListener('click',function(e){e.stopPropagation();walkOn(1)});$('#bk').addEventListener('click',function(e){e.stopPropagation();stepBack()});
 $('#enter').addEventListener('click',function(e){e.stopPropagation();walkOn(1)});
 /* a click or tap at the doors still walks you in; once inside, only Walk on / Back / keys / scrolling move you */
 stage.addEventListener('click',function(e){if(e.target.closest('.plate,.hit,#ctl,.bar'))return;var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p<.02)walkOn(1)});
 window.addEventListener('keydown',function(e){if(look.classList.contains('on')){if(e.key=='Escape')closeLook();return}
-  if(e.key=='ArrowDown'||e.key=='ArrowRight'||e.key==' '||e.key=='Enter'||e.key=='PageDown'){e.preventDefault();walkOn(1)}else if(e.key=='ArrowUp'||e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();walkOn(-1)}});
+  var p=(window.scrollY-walk.offsetTop)/TRAVEL,inR=p>PE-.03&&p<1.02;
+  if(e.key=='ArrowLeft'){e.preventDefault();inR?turn(1):walkOn(-1)}
+  else if(e.key=='ArrowRight'){e.preventDefault();inR?turn(-1):walkOn(1)}
+  else if(e.key=='ArrowUp'||e.key=='Escape'||e.key=='Backspace'){e.preventDefault();stepBack()}
+  else if(e.key=='ArrowDown'||e.key==' '||e.key=='Enter'||e.key=='PageDown'){e.preventDefault();walkOn(1)}
+  else if(e.key=='PageUp'){e.preventDefault();walkOn(-1)}});
+
+/* ---------------- the rotunda: turn left or right to any painting, step back, or tap one on the little map ---------------- */
+var RS=null;function rstops(){return [PE].concat(PS)}
+function nearest(p){var a=[0,PE].concat(PS,[1]),b=0;for(var i=1;i<a.length;i++)if(Math.abs(a[i]-p)<Math.abs(a[b]-p))b=i;return {i:b,q:a[b]}}
+function where(){var p=fly?fly.pT:(walking&&target!=null?(target-walk.offsetTop)/TRAVEL:(window.scrollY-walk.offsetTop)/TRAVEL),n=nearest(p);
+  if(n.i==0||p<PE-.03)return {k:-2,p:p};if(n.i==1||n.i==8)return {k:-1,p:p};return {k:n.i-2,p:p}}   /* -2 doors/hall, -1 centre, 0..5 painting */
+function flyTo(pT){var top=walk.offsetTop,g=path(pT),from=cur||{x:g[0],z:g[1],yaw:g[2],pitch:g[3]};
+  var a0=Math.atan2(from.x,from.z-ZC),a1=Math.atan2(g[0],g[1]-ZC),da=((a1-a0+PI)%(2*PI)+2*PI)%(2*PI)-PI,r0=Math.hypot(from.x,from.z-ZC),r1=Math.hypot(g[0],g[1]-ZC);
+  if(r0<.05)a0=a1-da*0;if(r1<.05){a1=a0;da=0}
+  var y0=from.yaw-S.tx*.08,dy=((g[2]-y0+PI)%(2*PI)+2*PI)%(2*PI)-PI;
+  var dur=clamp(2600+2200*Math.abs(dy)+700*Math.abs(r1-r0),3200,8000);
+  walking=null;target=null;var y=top+pT*TRAVEL;window.scrollTo(0,y);
+  fly={t0:performance.now(),dur:dur,a0:a0,da:da,r0:r0,r1:r1,y0:y0,y1:y0+dy,p0:from.pitch,p1:g[3],pT:pT,y:y};S.y=y}
+function turn(dir){var w=where();if(w.k==-2){walkOn(1);return}var k=w.k==-1?(dir>0?0:5):((w.k+dir)%6+6)%6;flyTo(PS[k]);nudge()}
+function stepBack(){var w=where();if(w.k>=0){flyTo(PE);nudge()}else if(w.k==-1){if(w.p>.5){fly=null;walking=null;window.scrollTo(0,walk.offsetTop+PE*TRAVEL);S.y=window.scrollY}goTo(walk.offsetTop)}else walkOn(-1)}
+function goPainting(k){var w=where();if(w.k==-2){goTo(walk.offsetTop+PE*TRAVEL);setTimeout(function(){flyTo(PS[k])},200);return}flyTo(PS[k]);nudge()}
+var tl=$('#tl'),tr=$('#tr'),bk=$('#bk'),fw=$('#fw'),guide=$('#guide'),map=$('#map'),used=0;
+function nudge(){used++}
+var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+function controls(p){var inside=p>.02,inR=p>PE-.03&&p<1.02,w=where();
+  $('#ctl').style.display=inside?'':'none';
+  tl.style.display=tr.style.display=inR?'':'none';fw.style.display=inR?'none':'';
+  bk.textContent=inR?(w.k>=0?'STEP BACK':'TO THE DOORS'):'‹ BACK';
+  map.style.opacity=inR?1:0;map.style.pointerEvents=inR?'auto':'none';$('#sr').style.opacity=inR?1:0;$('#sr').style.pointerEvents=inR?'auto':'none';
+  guide.style.opacity=inR?1:0;
+  guide.textContent=coarse?'Swipe or tap ‹ › to turn · tap a painting to look closer':'Use ← → to turn, ↑ to step back · click a painting to look closer';
+  if(inR){var dots=map.querySelectorAll('.mp'),me=map.querySelector('.me'),k=w.k;dots.forEach(function(d){d.classList.toggle('on',+d.dataset.k===k)});
+    var sc=34/R,mx=cam.x*sc,mz=(cam.z-ZC)*sc;me.style.transform='translate('+mx.toFixed(1)+'px,'+mz.toFixed(1)+'px) rotate('+(-cam.yaw*180/PI).toFixed(1)+'deg)'}}
+function buildMap(){var h='<i class="ring"></i>';BAYS.forEach(function(jb,k){var a=jb*STEP,x=Math.sin(a)*34,z=Math.cos(a)*34;h+='<button class="mp" data-k="'+k+'" aria-label="'+ART[k].n+'" style="transform:translate('+x.toFixed(1)+'px,'+z.toFixed(1)+'px)"></button>'});
+  h+='<i class="win" style="transform:translate('+(Math.sin(4*STEP)*34).toFixed(1)+'px,'+(Math.cos(4*STEP)*34).toFixed(1)+'px)"></i><i class="dr"></i><button class="mc" aria-label="The centre of the room"></button><i class="me"></i>';
+  map.innerHTML=h;map.querySelectorAll('.mp').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();goPainting(+b.dataset.k)})});
+  map.querySelector('.mc').addEventListener('click',function(e){e.stopPropagation();var w=where();if(w.k>=0)flyTo(PE)})}
+buildMap();
+window.__where=function(){return where().k};window.__flying=function(){return !!fly};
+$('#sr').addEventListener('click',function(e){e.stopPropagation();var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p<.97){fly=null;window.scrollTo(0,walk.offsetTop+TRAVEL);S.y=window.scrollY}goTo($('#state').offsetTop)});
+tl.addEventListener('click',function(e){e.stopPropagation();turn(1)});tr.addEventListener('click',function(e){e.stopPropagation();turn(-1)});
+/* swipe sideways on a phone to turn; up and down still scroll */
+var sw=null;stage.addEventListener('touchstart',function(e){var t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:performance.now()}},{passive:true});
+stage.addEventListener('touchend',function(e){if(!sw)return;var t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=performance.now()-sw.t;sw=null;
+  if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy)&&dt<900&&!e.target.closest('#ctl,#map,.plate,.bar')){var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p>PE-.03&&p<1.02)turn(dx<0?-1:1)}},{passive:true});
 
 var builtFor='';
 function setup(){S.vw=stage.clientWidth;S.vh=stage.clientHeight;layout();var key=VFOV+'|'+(S.vw/S.vh).toFixed(2);if(ok&&builtFor!=key){builtFor=key;build();makePlates();cur=null}if(!ok)glc.style.display='none'}

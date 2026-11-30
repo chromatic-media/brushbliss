@@ -10,7 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cormorant+SC:wght@500;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{--g1:#fbe8ad;--g2:#d6a640;--g3:#7a5210;--wine:#1a060b;--ivory:#fbf6ea;--ink:#1c140a;--script:"Pinyon Script",cursive;--book:"Cormorant Garamond",Georgia,serif;--sc:"Cormorant SC",Georgia,serif;--news:"Old Standard TT",Georgia,serif}
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+canvas{outline:none}
 html{background:var(--wine);overflow-x:clip}
 body{font-family:var(--book);color:var(--ivory);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
@@ -35,6 +37,22 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
   background:linear-gradient(180deg,rgba(44,12,22,.92),rgba(22,6,12,.94));box-shadow:inset 0 0 0 1px rgba(214,178,98,.9),inset 0 0 0 4px rgba(22,6,12,.94),inset 0 0 0 5px rgba(214,178,98,.4),0 8px 24px rgba(0,0,0,.38);transition:box-shadow .3s,color .3s}
 #ctl button:hover,#hint span:hover{color:#fff1c8;box-shadow:inset 0 0 0 1px #e9cd85,inset 0 0 0 4px rgba(22,6,12,.94),inset 0 0 0 5px rgba(233,205,133,.7),0 10px 28px rgba(0,0,0,.45)}
 #ctl #bk{color:#cdb47a}
+#ctl #tl,#ctl #tr{padding-left:20px;padding-right:20px}
+@media (max-width:440px){#ctl{gap:8px}#ctl button{font-size:14px;letter-spacing:.14em;padding:13px 15px}}
+#guide{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);text-align:center;font-style:italic;font-size:17px;line-height:1.3;color:#f6e3ad;pointer-events:none;transition:opacity .8s;z-index:6;padding:8px 18px;border-radius:6px;background:linear-gradient(rgba(46,10,20,.92),rgba(28,6,12,.92));box-shadow:inset 0 0 0 1px rgba(214,178,98,.7),0 6px 16px rgba(0,0,0,.35)}
+@media (max-width:440px){#guide{font-size:15px}}
+#map{position:absolute;right:18px;top:78px;width:96px;height:96px;border-radius:50%;z-index:6;transition:opacity .8s;opacity:0;
+  background:radial-gradient(circle,rgba(40,9,18,.9) 0,rgba(24,6,12,.92) 70%);box-shadow:inset 0 0 0 1px rgba(214,178,98,.9),inset 0 0 0 4px rgba(24,6,12,.92),inset 0 0 0 5px rgba(214,178,98,.4),0 8px 22px rgba(0,0,0,.4)}
+#sr{position:absolute;right:10px;top:184px;width:112px;z-index:6;transition:opacity .8s;opacity:0;font:600 10.5px/1 'Cormorant SC',Georgia,serif;letter-spacing:.16em;color:#e9cd85;padding:8px 6px;border:0;border-radius:6px;cursor:pointer;background:linear-gradient(#3a0c1a,#24060f);box-shadow:inset 0 0 0 1px rgba(214,178,98,.85),inset 0 0 0 3px #24060f,inset 0 0 0 4px rgba(214,178,98,.35),0 6px 16px rgba(0,0,0,.4)}
+#map>*{position:absolute;left:50%;top:50%}
+#map .ring{width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;border:1px dashed rgba(214,178,98,.45)}
+#map .mp{width:22px;height:22px;margin:-11px 0 0 -11px;border:0;background:none;cursor:pointer;padding:0}
+#map .mp::after{content:'';position:absolute;left:5px;top:5px;width:12px;height:12px;border-radius:2px;background:#8a6a2c;box-shadow:0 0 0 1px #e9cd85}
+#map .mp.on::after{background:#f6dc8f;box-shadow:0 0 0 1px #fff3cc,0 0 10px 2px rgba(246,220,143,.8)}
+#map .win{width:10px;height:5px;margin:-2px 0 0 -5px;background:#9fb6e8;border-radius:5px 5px 0 0}
+#map .dr{width:14px;height:3px;margin:33px 0 0 -7px;background:#d6b262}
+#map .mc{width:20px;height:20px;margin:-10px 0 0 -10px;border:0;background:none;cursor:pointer;border-radius:50%}
+#map .me{width:0;height:0;margin:-6px 0 0 -5px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:12px solid #fff6dc;filter:drop-shadow(0 0 3px rgba(255,240,200,.9));transform-origin:50% 60%}
 #ctl button:focus-visible,#hint span:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #intro{top:auto;bottom:calc(9% + 128px);width:max-content;max-width:92vw;margin:0 auto;padding:22px 40px 10px}
 #intro::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:8px;background:linear-gradient(180deg,rgba(58,10,24,.93),rgba(30,6,14,.93));border:1.5px solid #c9a24f;box-shadow:inset 0 0 0 5px rgba(30,6,14,.93),inset 0 0 0 6px rgba(201,162,79,.55),0 14px 40px rgba(0,0,0,.4)}
@@ -117,7 +135,10 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
     <div class="ov cap" id="room"><small>THIS WAY, IF YOU PLEASE</small><b class="gilt">The Rotunda</b></div>
     <div class="ov cap" id="obs"><small>UNDER THE DOME</small><b class="gilt">The Observatory</b><p>She paints what is up there. Do carry on: the State Rooms are just through here.</p></div>
     <div id="plates"></div>
-    <div id="ctl"><button id="bk" type="button">‹ BACK</button><button id="fw" type="button">WALK ON ›</button></div>
+    <div id="guide"></div>
+    <div id="map" aria-label="Map of the Rotunda"></div>
+    <button id="sr" type="button">STATE ROOMS ↓</button>
+    <div id="ctl"><button id="tl" type="button" aria-label="Turn left">‹ LEFT</button><button id="bk" type="button">‹ BACK</button><button id="fw" type="button">WALK ON ›</button><button id="tr" type="button" aria-label="Turn right">RIGHT ›</button></div>
   </div>
 </div>
 
@@ -151,6 +172,6 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 <div id="look"><div class="fr" id="lookfr"><div class="in"><img id="lookimg" alt=""></div></div><h3 class="gilt" id="lookt"></h3><p id="lookp"></p>
   <div class="row"><a class="go" href="https://www.etsy.com/shop/brushblissarts">BUY ON ETSY</a><span class="back" id="lookx">STEP BACK</span></div></div>
 
-<script src="walk.js?v=18"></script>
+<script src="walk.js?v=19"></script>
 </body>
 </html>
