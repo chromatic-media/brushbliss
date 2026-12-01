@@ -248,12 +248,13 @@ function bell(d){return 1-smooth((Math.abs(d)-.017)/.04)}
 var fly=null;function wrapA(d){return ((d+PI)%(2*PI)+2*PI)%(2*PI)-PI}
 function frameAt(live){
   var top=walk.offsetTop,p=clamp((S.y-top)/TRAVEL,0,1),t=S.t;
+  var ek=still||!live?1:.045;S.sx=(S.sx||0)+(S.tx-(S.sx||0))*ek;S.sy=(S.sy||0)+(S.ty-(S.sy||0))*ek;   /* eased look-around: no jolt when a tap or a tilt lands (Tim 2026-12-01) */
   if(fly&&(!live||Math.abs(S.y-fly.y)>6))fly=null;   /* the visitor scrolled: hand back to the scroll */
   var g=path(p),tdoor=Math.max(smooth(p/.05),(p<.01?1:0)*(still?.05:.045+.012*Math.sin(t*1.3)));
   works.forEach(function(w,k){w.bell=bell(p-PS[k])});
-  var tyaw=g[2]-S.tx*.08,tpitch=g[3]+S.ty*-.06;   /* yaw grows to the left, so minus = look the way the mouse goes (Tim 2026-12-01) */
+  var tyaw=g[2]-S.sx*.08,tpitch=g[3]+S.sy*-.06;   /* yaw grows to the left, so minus = look the way the mouse goes (Tim 2026-12-01) */
   if(fly&&cur){var fk=clamp((performance.now()-fly.t0)/fly.dur,0,1),fe=.5-.5*Math.cos(PI*fk),fa=fly.a0+fly.da*fe,fr=lerp(fly.r0,fly.r1,fe);
-    cur.x=fr*Math.sin(fa);cur.z=ZC+fr*Math.cos(fa);cur.yaw=lerp(fly.y0,fly.y1,fe)-S.tx*.08;cur.pitch=lerp(fly.p0,fly.p1,fe)+S.ty*-.06;cur.door=lerp(cur.door,tdoor,.12);
+    cur.x=fr*Math.sin(fa);cur.z=ZC+fr*Math.cos(fa);cur.yaw=lerp(fly.y0,fly.y1,fe)-S.sx*.08;cur.pitch=lerp(fly.p0,fly.p1,fe)+S.sy*-.06;cur.door=lerp(cur.door,tdoor,.12);
     if(fk>=1)fly=null}
   else if(!cur||!live)cur={x:g[0],z:g[1],yaw:tyaw,pitch:tpitch,door:tdoor};
   else{cur.yaw=tyaw+wrapA(cur.yaw-tyaw);cur.x=lerp(cur.x,g[0],.12);cur.z=lerp(cur.z,g[1],.12);cur.yaw=lerp(cur.yaw,tyaw,.1);cur.pitch=lerp(cur.pitch,tpitch,.08);cur.door=lerp(cur.door,tdoor,.12)}
@@ -282,7 +283,7 @@ function frameAt(live){
   var mats=$$('.mat'),mb=$('#mats').getBoundingClientRect(),pu=clamp((S.vh*.9-mb.top)/(S.vh*.6),0,1);
   mats.forEach(function(m,i){var u=still?1:ease(clamp(pu*1.5-i*.16,0,1)),cl=m.querySelector('.cloth'),ro2=m.querySelector('.roll'),H=cl.offsetHeight,rh=6+12*(1-u);
     cl.style.clipPath='inset(0 0 '+((1-u)*100).toFixed(2)+'% 0)';ro2.style.height=rh+'px';ro2.style.transform='translateY('+(u*H-rh*.5)+'px)';ro2.style.opacity=u>.985?0:1;
-    m.style.transform='rotateY('+((i-1.5)*-9*(1-.7*u)+S.tx*6).toFixed(2)+'deg) rotateX('+(still?0:Math.sin(t*1.1+i*1.3)*2.2*u).toFixed(2)+'deg)'});
+    m.style.transform='rotateY('+((i-1.5)*-9*(1-.7*u)+S.sx*6).toFixed(2)+'deg) rotateX('+(still?0:Math.sin(t*1.1+i*1.3)*2.2*u).toFixed(2)+'deg)'});
   var cut=$('#cut'),cb=cut.getBoundingClientRect(),cp=clamp((cb.top+cb.height/2-S.vh/2)/S.vh,-1,1);cut.style.transform='rotateX('+(cp*26).toFixed(2)+'deg) rotateZ('+(-2.4+cp*5).toFixed(2)+'deg) translateY('+(cp*-20).toFixed(1)+'px)';
   var sv=$('#sv'),sb=sv.getBoundingClientRect(),sp=clamp((sb.top+sb.height/2-S.vh*.55)/S.vh,-1,1);sv.style.transform='rotateX('+(sp*58).toFixed(2)+'deg) rotateZ('+(sp*-10).toFixed(2)+'deg) scale('+(1-Math.abs(sp)*.18).toFixed(3)+')';
   $('#glint').style.backgroundPosition=(50+sp*160+(still?0:Math.sin(t*.8)*20)).toFixed(1)+'% 0';
@@ -325,7 +326,7 @@ function where(){var p=fly?fly.pT:(walking&&target!=null?(target-walk.offsetTop)
 function flyTo(pT){var top=walk.offsetTop,g=path(pT),from=cur||{x:g[0],z:g[1],yaw:g[2],pitch:g[3]};
   var a0=Math.atan2(from.x,from.z-ZC),a1=Math.atan2(g[0],g[1]-ZC),da=((a1-a0+PI)%(2*PI)+2*PI)%(2*PI)-PI,r0=Math.hypot(from.x,from.z-ZC),r1=Math.hypot(g[0],g[1]-ZC);
   if(r0<.05)a0=a1-da*0;if(r1<.05){a1=a0;da=0}
-  var y0=from.yaw+S.tx*.08,dy=((g[2]-y0+PI)%(2*PI)+2*PI)%(2*PI)-PI;
+  var y0=from.yaw+S.sx*.08,dy=((g[2]-y0+PI)%(2*PI)+2*PI)%(2*PI)-PI;
   var dur=clamp((2600+2200*Math.abs(dy)+700*Math.abs(r1-r0))*.67,2150,5400);
   walking=null;target=null;var y=top+pT*TRAVEL;window.scrollTo(0,y);
   fly={t0:performance.now(),dur:dur,a0:a0,da:da,r0:r0,r1:r1,y0:y0,y1:y0+dy,p0:from.pitch,p1:g[3],pT:pT,y:y};S.y=y}
@@ -396,8 +397,8 @@ function setup(){S.vw=stage.clientWidth;S.vh=stage.clientHeight;layout();placeHu
 function loop(now){if(window.__T==null){S.t=(now-t0)/1000;S.y=window.scrollY;frameAt(true);requestAnimationFrame(loop)}}
 window.__render=function(T,Y){S.t=T;S.y=Y;frameAt(false)};window.__travel=TRAVEL;window.__cam=function(){return {x:cam.x,z:cam.z,yaw:cam.yaw}};
 window.addEventListener('resize',function(){var w=stage.clientWidth,h=stage.clientHeight;if(Math.abs(w-S.vw)>2||Math.abs(h-S.vh)>2)setup()});
-window.addEventListener('pointermove',function(e){S.tx=(e.clientX/S.vw-.5)*.9;S.ty=(e.clientY/S.vh-.5)*.9});
-window.addEventListener('deviceorientation',function(e){if(e.gamma==null)return;S.tx=clamp(e.gamma/40,-1,1)*.5;S.ty=clamp((e.beta-50)/40,-1,1)*.4});
+window.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;S.tx=(e.clientX/S.vw-.5)*.9;S.ty=(e.clientY/S.vh-.5)*.9});
+window.addEventListener('deviceorientation',function(e){if(e.gamma==null)return;S.tx=clamp(e.gamma/40,-1,1)*.3;S.ty=clamp((e.beta-50)/40,-1,1)*.25});
 window.addEventListener('load',function(){if(ok){try{initGL();stage.classList.add('live')}catch(err){ok=false;console.error(err)}}setup();
   var wait=function(){if(pending>0&&performance.now()-t0<12000){setTimeout(wait,80);return}window.__ready=true;requestAnimationFrame(loop);requestAnimationFrame(function(){requestAnimationFrame(function(){D.documentElement.classList.remove('loading')})});loadLate()};(D.fonts&&D.fonts.ready?D.fonts.ready:Promise.resolve()).then(function(){placeHud();wait()})});
 /* hover labels (Tim 2026-12-01: tell people a thing can be clicked, don't leave it to be discovered) */
