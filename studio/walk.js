@@ -1,5 +1,5 @@
 /* Brush Bliss Studio (a studio that looks like a palace): through the doors, along a short hall, into a round room under a dome of gilded stars.
-   Her paintings hang around the curved wall; a gilded orrery stands on a marble star in the middle.
+   Her paintings hang around the curved wall; a gilded Brush Bliss centrepiece (brushes and a swept stroke of paint) stands on a marble star in the middle.
    The view only ever turns one way (to the left), painting to painting, then steps back to take in the room.
    A small WebGL scene (no library): photographed-looking surfaces, lit by chandeliers, with a polished floor that reflects the room.
    Scroll, click, tap or use the keys to walk. */
@@ -22,10 +22,10 @@ var ART=[
 
 /* ---------------- engine ---------------- */
 var gl=glc.getContext('webgl',{alpha:false,antialias:true})||glc.getContext('experimental-webgl');
-var LATE=/^(p_|r_|m_)|^(orrery|medal|chandelier|boss|frame_b|frame_l|win)$/,lateQ=[],ok=!!gl,prog,buf,aniso,TEX={},draw=[],VP=new Float32Array(16),U={},pending=0,NL=8,ZONE='i';
+var LATE=/^(p_|r_|m_)|^(brushes|studio|medal|chandelier|boss|frame_b|frame_l|win)$/,lateQ=[],ok=!!gl,prog,buf,aniso,TEX={},draw=[],VP=new Float32Array(16),U={},pending=0,NL=8,ZONE='i';
 var cam={x:0,y:2.7,z:6.4,yaw:0,pitch:0};
 /* room colours the visitor can pick (Tim 2026-11-30): Twilight is the default; the choice is remembered on this device */
-var PALS=['twilight','pearl','aurora'],PALT=['bay','runner','win'],PAL=D.documentElement.getAttribute('data-pal');if(PALS.indexOf(PAL)<0)PAL='twilight';
+var PALS=['twilight'],PALT=['bay','runner','win'],PAL='twilight';
 function setPal(n){if(PALS.indexOf(n)<0)return;PAL=n;D.documentElement.setAttribute('data-pal',n);try{localStorage.setItem('bb-pal',n)}catch(e){}
   if(ok)PALT.forEach(function(t){tex(t,'tex/pal/'+n+'/'+t+'.webp',false,true)});
   D.querySelectorAll('#pal button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p==n?'true':'false')})}
@@ -75,7 +75,7 @@ function build(){
   PALT.forEach(function(n){tex(n,'tex/pal/'+PAL+'/'+n+'.webp',false)});
   ['attic','vault','doorwall','door_l','door_r','chandelier','boss','overdoor','arch','lunette'].forEach(function(n){tex(n,'tex/'+n+'.webp',false)});
   tex('floor','tex/floor.webp',true);
-  ['frame_b','frame_l','orrery','medal'].forEach(function(n){tex(n,'tex/'+n+'.webp',false)});
+  ['frame_b','frame_l','brushes','medal','studio'].forEach(function(n){tex(n,'tex/'+n+'.webp',false)});
   ART.forEach(function(a){tex('p_'+a.k,'tex/p_'+a.k+'.webp',false)});tex('m_mat-stars','tex/m_mat-stars.webp',false);tex('m_mat-night','tex/m_mat-night.webp',false);
   tex('glow',cv(128,128,function(x,w,h){var g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(255,220,160,.8)');g.addColorStop(.45,'rgba(255,190,110,.2)');g.addColorStop(1,'rgba(255,180,100,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}),false);
   tex('beam',cv(64,128,function(x,w,h){var im=x.createImageData(w,h),d=im.data;for(var j=0;j<h;j++)for(var i=0;i<w;i++){var v=j/(h-1),u=Math.abs(i/(w-1)-.5)*2,half=.34+.62*v,e=1-smooth((u-half*.45)/(half*.55)),al=e*Math.pow(1-v,1.25)*smooth(v/.05)*.5,o=(j*w+i)*4;d[o]=255;d[o+1]=232;d[o+2]=184;d[o+3]=Math.round(al*255)}x.putImageData(im,0,0)}),false);
@@ -93,7 +93,13 @@ function build(){
       q.push([[x0,y0,zb],[x1,y1,zb],[x1,y1,ze],[x0,y0,ze],fl?[j/8,1,(j+1)/8,0]:[j/8,0,(j+1)/8,1]])}
     quads({tex:'vault',gain:.92,q:q})}
   /* the anteroom's far wall (seen from the rotunda, back through the open doors), with a star lunette under its arch */
-  ZONE='a';quad({tex:'doorwall',p:facing([0,WH/2,zA],2*HW,WH,PI)});
+  /* Tim 2026-12-01: an Easter egg seen only looking back from the Rotunda: the far wall opens on her painting studio (easels, paints), not a blank wall */
+  ZONE='a';var sw2=1.8,sh2=5.3,aw2=.24,bw=function(xa,xb,ya,yb){return {tex:'doorwall',p:[[xb,yb,zA],[xa,yb,zA],[xa,ya,zA],[xb,ya,zA]],uv:[(xa+HW)/(2*HW),1-yb/WH,(xb+HW)/(2*HW),1-ya/WH]}};
+  quad(bw(-HW,-sw2,0,WH));quad(bw(sw2,HW,0,WH));quad(bw(-sw2,sw2,sh2,WH));
+  quad({tex:'studio',lit:.25,gain:1.05,refl:false,p:facing([0,2.6,zA+1.1],4.3,8.6,PI)});
+  quad({tex:'shade',mode:'a',lit:0,tint:[1,1,1,.5],p:[[sw2+.6,WH,zA-.012],[-sw2-.6,WH,zA-.012],[-sw2-.6,0,zA-.012],[sw2+.6,0,zA-.012]]});
+  quad({tex:'overdoor',gain:1.05,p:[[sw2+aw2,sh2+.75,zA-.016],[-sw2-aw2,sh2+.75,zA-.016],[-sw2-aw2,sh2-.07,zA-.016],[sw2+aw2,sh2-.07,zA-.016]]});
+  quad({tex:'arch',p:[[sw2+aw2,sh2,zA-.015],[sw2,sh2,zA-.015],[sw2,0,zA-.015],[sw2+aw2,0,zA-.015]],uv:[0,0,1,1]});quad({tex:'arch',p:[[-sw2,sh2,zA-.015],[-sw2-aw2,sh2,zA-.015],[-sw2-aw2,0,zA-.015],[-sw2,0,zA-.015]],uv:[1,0,0,1]});
   var lv=[];for(k=0;k<16;k++){var la=PI*k/16,lb=PI*(k+1)/16,lxa=HW*Math.cos(la),lxb=HW*Math.cos(lb),lya=WH+RISE*Math.sin(la),lyb=WH+RISE*Math.sin(lb);
     lv.push(0,WH,zA,.5,1, lxa,lya,zA,(HW-lxa)/(2*HW),1-(lya-WH)/RISE, lxb,lyb,zA,(HW-lxb)/(2*HW),1-(lyb-WH)/RISE)}
   tris({tex:'attic',gain:.95,v:lv});ZONE='i';
@@ -152,8 +158,8 @@ function build(){
   /* in the middle: the marble star in the floor and the gilded orrery standing on it */
   quad({tex:'medal',mode:'a',first:2,refl:false,lit:.85,tint:[.92,.92,.92,.92],p:[[-RM,.012,ZC-RM],[RM,.012,ZC-RM],[RM,.012,ZC+RM],[-RM,.012,ZC+RM]]});
   quad({tex:'shade',mode:'a',first:1,refl:false,lit:0,p:[[-1.5,.016,ZC-1.5],[1.5,.016,ZC-1.5],[1.5,.016,ZC+1.5],[-1.5,.016,ZC+1.5]]});
-  var OH=3.9,OW=OH*.569;
-  quad({tex:'orrery',mode:'a',lit:.55,gain:1.2,p:function(){return facing([0,OH/2,ZC],OW,OH,cam.yaw)}});
+  var OH=3.7,OW=OH*.5;   /* Tim 2026-12-01: her brushes, not an orrery (gen6/bb_piece_2_11) */
+  quad({tex:'brushes',mode:'a',lit:.55,gain:1.2,p:function(){return facing([0,OH/2,ZC],OW,OH,cam.yaw)}});
   quad({tex:'glow',mode:'add',lit:0,refl:false,tint:[.5,.42,.28,1],fade:function(){return still?.7:.6+.15*Math.sin(S.t*.9)},p:function(){return facing([0,OH*.72,ZC],3.4,3.4,cam.yaw)}});
 
   /* her paintings round the wall, each in a gilt frame under its own picture light */
@@ -213,23 +219,28 @@ function render(){
 /* ---------------- the walk: one path, and the view only ever turns one way ---------------- */
 function seg(p,a,b){return smooth((p-a-HOLD)/(b-a-2*HOLD))}
 function bez(a,b,c,t){var u=1-t;return [u*u*a[0]+2*u*t*b[0]+t*t*c[0],u*u*a[1]+2*u*t*b[1]+t*t*c[1]]}
-function path(p){var E=[0,ZC+ER*R],PK=.03+TILT,t,k,q;
+function path(p){var E=[0,ZC+ER*R],PK=.03+TILT,t,k,q;if(!works.length)return [0,Z0,0,0];   /* no 3-D (nothing built): nothing is drawn, keep a resting camera (bug hunt 2026-12-01) */
   if(p<=PE){t=seg(p,0,PE);return [0,lerp(Z0,E[1],t),0,lerp(.03,EP,smooth((p-.03)/.1))]}
   if(p<=PS[0]){t=seg(p,PE,PS[0]);q=bez(E,[-.525*R,ZC+.175*R],polar(A[0],works[0].rc),t);return [q[0],q[1],lerp(0,A[0]-PI,t),lerp(EP,PK,t)]}
   for(k=0;k<5;k++)if(p<=PS[k+1]){t=seg(p,PS[k],PS[k+1]);var a=lerp(A[k],A[k+1],t);q=polar(a,lerp(works[k].rc,works[k+1].rc,t));return [q[0],q[1],a-PI,PK]}
   t=seg(p,PS[5],1);q=bez(polar(A[5],works[5].rc),[.525*R,ZC+.175*R],E,t);return [q[0],q[1],lerp(A[5]-PI,2*PI,t),lerp(PK,EP,t)]}
 
 /* ---------------- words that ride on the scene ---------------- */
-var plates=$('#plates'),pl=[];
-function makePlates(){plates.innerHTML='';pl=works.map(function(e){var h=D.createElement('div');h.className='hit';var d=D.createElement('div');d.className='plate';d.innerHTML='<b>'+e.a.n+'</b><span>'+e.a.m+' · $35</span>';plates.appendChild(h);plates.appendChild(d);
-  [h,d].forEach(function(el){el.addEventListener('click',function(ev){ev.stopPropagation();openLook(e)})});return {e:e,d:d,h:h}})}
+var plates=$('#plates'),pl=[],mh=[],rh=[];
+function makePlates(){plates.innerHTML='';
+  /* Tim 2026-12-01: the yoga mats hanging in the hall are clickable too: they take you to the State Rooms (the mats) */
+  /* Tim 2026-12-01: the round pictures of her work up in the band are clickable: a painting walks you to it, a mat to the State Rooms */
+  rh=[0,1,2,3,4,5,6,7].map(function(k){var h=D.createElement('div');h.className='hit roundel';h.dataset.tip=k<6?'Walk to '+ART[k].n:'See her yoga mats';h.addEventListener('click',function(ev){ev.stopPropagation();if(k<6)goPainting(k);else leaveFor('state')});plates.appendChild(h);return {k:k,h:h}});
+  mh=[-1,1].map(function(s){var h=D.createElement('div');h.className='hit hallmat';h.dataset.tip='See her yoga mats';h.addEventListener('click',function(ev){ev.stopPropagation();leaveFor('state')});plates.appendChild(h);return {s:s,h:h}});pl=works.map(function(e){var h=D.createElement('div');h.className='hit';h._tip=function(){return e.bell<.05?'Walk to '+e.a.n:'Look closer at '+e.a.n};var d=D.createElement('div');d.className='plate';d.innerHTML='<b>'+e.a.n+'</b><span>'+e.a.m+' · $35</span>';plates.appendChild(h);plates.appendChild(d);
+  [h,d].forEach(function(el){el.addEventListener('click',function(ev){ev.stopPropagation();if(el===h&&e.bell<.05){goPainting(works.indexOf(e));return}openLook(e)   /* nearby (even part-way): straight into the close-up; across the room: walk to it */})});return {e:e,d:d,h:h}})}
 var look=$('#look'),lookOn=null;
-function openLook(e){lookOn=e;$('#lookimg').src='img/'+e.a.k+'.webp';$('#lookimg').alt=e.a.n;$('#lookt').textContent=e.a.n;$('#lookp').textContent=e.a.m+' · $35 · the only one';$('#lookfr').className='fr'+(e.land?' l':'');look.classList.add('on');sizeLook()}
+function openLook(e){lookOn=e;$('#lookimg').src='img/'+e.a.k+'.webp';$('#lookimg').alt=e.a.n;$('#lookt').textContent=e.a.n;$('#lookp').textContent=e.a.m+' · $35 · the only one';$('#lookfr').className='fr'+(e.land?' l':'');look.classList.add('on');sizeLook();lookFrom=D.activeElement;try{$('#lookx').focus({preventScroll:true})}catch(x){}}
 /* the close look: the painting itself fills most of the screen, a slim gilt frame, the name + price + Etsy below */
-function sizeLook(){if(!lookOn)return;var r=lookOn.a.r,vw=innerWidth,vh=innerHeight,k=.05,W=vw*.94,Hh=vh-(vw<600?205:225),m=Math.max(r,1),ih=Math.min(W/(r+2*k*m),Hh/(1+2*k*m)),b=k*ih*m;
+function sizeLook(){if(!lookOn)return;var r=lookOn.a.r,vw=innerWidth,vh=innerHeight,k=r<1?.15:.05,   /* portrait: the same chunky frame as on the wall (Tim 2026-12-01) */
+  W=vw*.94,Hh=vh-(vw<600?205:225),m=Math.max(r,1),ih=Math.min(W/(r+2*k*m),Hh/(1+2*k*m)),b=k*ih*m;
   var fr=$('#lookfr');fr.style.setProperty('--fw',(ih*r+2*b).toFixed(1)+'px');fr.style.setProperty('--fb',b.toFixed(1)+'px')}
 window.addEventListener('resize',sizeLook);
-function closeLook(){look.classList.remove('on');lookOn=null}
+var lookFrom=null;function closeLook(){look.classList.remove('on');lookOn=null;if(lookFrom&&lookFrom.focus&&lookFrom!==D.body)try{lookFrom.focus({preventScroll:true})}catch(x){}lookFrom=null}
 $('#lookx').addEventListener('click',closeLook);look.addEventListener('click',function(ev){if(ev.target===look)closeLook()});
 
 var intro=$('#intro'),hint=$('#hint'),room=$('#room'),obs=$('#obs'),cur=null;
@@ -240,9 +251,9 @@ function frameAt(live){
   if(fly&&(!live||Math.abs(S.y-fly.y)>6))fly=null;   /* the visitor scrolled: hand back to the scroll */
   var g=path(p),tdoor=Math.max(smooth(p/.05),(p<.01?1:0)*(still?.05:.045+.012*Math.sin(t*1.3)));
   works.forEach(function(w,k){w.bell=bell(p-PS[k])});
-  var tyaw=g[2]+S.tx*.08,tpitch=g[3]+S.ty*-.06;
+  var tyaw=g[2]-S.tx*.08,tpitch=g[3]+S.ty*-.06;   /* yaw grows to the left, so minus = look the way the mouse goes (Tim 2026-12-01) */
   if(fly&&cur){var fk=clamp((performance.now()-fly.t0)/fly.dur,0,1),fe=.5-.5*Math.cos(PI*fk),fa=fly.a0+fly.da*fe,fr=lerp(fly.r0,fly.r1,fe);
-    cur.x=fr*Math.sin(fa);cur.z=ZC+fr*Math.cos(fa);cur.yaw=lerp(fly.y0,fly.y1,fe)+S.tx*.08;cur.pitch=lerp(fly.p0,fly.p1,fe)+S.ty*-.06;cur.door=lerp(cur.door,tdoor,.12);
+    cur.x=fr*Math.sin(fa);cur.z=ZC+fr*Math.cos(fa);cur.yaw=lerp(fly.y0,fly.y1,fe)-S.tx*.08;cur.pitch=lerp(fly.p0,fly.p1,fe)+S.ty*-.06;cur.door=lerp(cur.door,tdoor,.12);
     if(fk>=1)fly=null}
   else if(!cur||!live)cur={x:g[0],z:g[1],yaw:tyaw,pitch:tpitch,door:tdoor};
   else{cur.yaw=tyaw+wrapA(cur.yaw-tyaw);cur.x=lerp(cur.x,g[0],.12);cur.z=lerp(cur.z,g[1],.12);cur.yaw=lerp(cur.yaw,tyaw,.1);cur.pitch=lerp(cur.pitch,tpitch,.08);cur.door=lerp(cur.door,tdoor,.12)}
@@ -250,13 +261,23 @@ function frameAt(live){
   if(ok)render();
   intro.style.opacity=(1-smooth(p/.018)).toFixed(3);intro.style.transform='translateY('+(-p*900)+'px) scale('+(1+p*4)+')';
   hint.style.opacity=(1-smooth(p/.02)).toFixed(3);hint.style.visibility=p>.03?'hidden':'visible';controls(p);
-  var ro=smooth((p-.115)/.02)*(1-smooth((p-.185)/.012));room.style.opacity=ro.toFixed(3);room.style.transform='translateY('+((1-ro)*20)+'px)';
+  var ro=smooth((p-.115)/.02)*(1-smooth((p-.185)/.012));rfade+=((seq&&roomDone?0:1)-rfade)*(still?1:.08);ro*=rfade;room.style.opacity=ro.toFixed(3);room.style.transform='translateY('+((1-ro)*20)+'px)';
   var oo=smooth((p-.93)/.05);obs.style.opacity=oo.toFixed(3);obs.style.transform='translateY('+((1-oo)*20)+'px)';
-  pl.forEach(function(o){var e=o.e,op=ok&&!fly?smooth((e.bell-.45)/.4):0;if(op<.02){o.d.style.opacity=0;o.d.style.pointerEvents='none';o.h.style.display='none';return}
+  rh.forEach(function(o){var c=wallPt(o.k*STEP,R-.06,7.5),q=proj(c),t=proj([c[0],c[1]+.62,c[2]]);
+    if(!ok||fly||walking||!(p>PE-.03&&p<1.02)||q.w<=0||t.w<=0){o.h.style.display='none';return}var rr=Math.abs(q.y-t.y);if(rr<10||q.x<-rr||q.x>S.vw+rr){o.h.style.display='none';return}
+    o.h.style.display='block';o.h.style.transform='translate('+(q.x-rr).toFixed(1)+'px,'+(q.y-rr).toFixed(1)+'px)';o.h.style.width=o.h.style.height=(2*rr).toFixed(1)+'px'});
+  mh.forEach(function(m){var s=m.s,x=s*(HW-.08),z=ZE/2,a=proj([x,3.05+1.83,z-.61]),c=proj([x,3.05-1.83,z+.61]);
+    if(!ok||fly||p<.02||p>1.02||a.w<=0||c.w<=0){m.h.style.display='none';return}var L=Math.min(a.x,c.x),T=Math.min(a.y,c.y),W=Math.abs(c.x-a.x),H=Math.abs(c.y-a.y);
+    if(L>S.vw||L+W<0||W<8){m.h.style.display='none';return}m.h.style.display='block';m.h.style.transform='translate('+L.toFixed(1)+'px,'+T.toFixed(1)+'px)';m.h.style.width=W.toFixed(1)+'px';m.h.style.height=H.toFixed(1)+'px'});
+  pl.forEach(function(o){var e=o.e,op=ok&&!fly?smooth((e.bell-.45)/.4):0;if(op<.02){o.d.style.opacity=0;o.d.style.pointerEvents='none';
+      /* Tim 2026-12-01: a painting seen from across the room is clickable too: the click walks you to it */
+      var far=ok&&!fly&&!walking&&p>PE-.03&&p<1.02,c0=far&&proj(e.c);if(far&&c0.w>0&&c0.x>-40&&c0.x<S.vw+40){var t0=proj([e.c[0]-e.r[0]*e.fw/2,e.c[1]+e.fh*.5,e.c[2]-e.r[1]*e.fw/2]),b0=proj([e.c[0]+e.r[0]*e.fw/2,e.c[1]-e.fh*.5,e.c[2]+e.r[1]*e.fw/2]);
+        if(t0.w>0&&b0.w>0){o.h.style.display='block';o.h.style.transform='translate('+Math.min(t0.x,b0.x).toFixed(1)+'px,'+Math.min(t0.y,b0.y).toFixed(1)+'px)';o.h.style.width=Math.abs(b0.x-t0.x).toFixed(1)+'px';o.h.style.height=Math.abs(b0.y-t0.y).toFixed(1)+'px';return}}
+      o.h.style.display='none';return}
     var rx=e.r[0],rz=e.r[1],b=proj([e.c[0],e.c[1]-e.fh*.5-.2,e.c[2]]),tl=proj([e.c[0]-rx*e.fw/2,e.c[1]+e.fh*.5,e.c[2]-rz*e.fw/2]),br=proj([e.c[0]+rx*e.fw/2,e.c[1]-e.fh*.5,e.c[2]+rz*e.fw/2]),wd=o.d.offsetWidth,sc=clamp(S.vw/470,.8,1.25);
-    var x=clamp(b.x,wd*sc/2+6,S.vw-wd*sc/2-6),py=Math.min(b.y,S.vh-100-o.d.offsetHeight*sc);
+    var x=clamp(b.x,wd*sc/2+6,S.vw-wd*sc/2-6),gt=guide.offsetHeight&&+guide.style.opacity>0?guide.offsetTop:S.vh-100,py=Math.min(b.y,gt-10-o.d.offsetHeight*(1+sc)/2);   /* bug hunt 2026-12-01: never under the guide line */
     o.d.style.opacity=op.toFixed(3);o.d.style.pointerEvents=op>.5?'auto':'none';o.d.style.transform='translate('+(x-wd/2).toFixed(1)+'px,'+py.toFixed(1)+'px) scale('+sc.toFixed(3)+')';
-    o.h.style.display=op>.5?'block':'none';o.h.style.transform='translate('+Math.min(tl.x,br.x).toFixed(1)+'px,'+Math.min(tl.y,br.y).toFixed(1)+'px)';o.h.style.width=Math.abs(br.x-tl.x).toFixed(1)+'px';o.h.style.height=Math.abs(br.y-tl.y).toFixed(1)+'px'});
+    o.h.style.display=(op>.5||(!walking&&p>PE-.03&&p<1.02&&tl.w>0&&br.w>0))?'block':'none';o.h.style.transform='translate('+Math.min(tl.x,br.x).toFixed(1)+'px,'+Math.min(tl.y,br.y).toFixed(1)+'px)';o.h.style.width=Math.abs(br.x-tl.x).toFixed(1)+'px';o.h.style.height=Math.abs(br.y-tl.y).toFixed(1)+'px'});
   /* the rooms after the walk */
   var mats=$$('.mat'),mb=$('#mats').getBoundingClientRect(),pu=clamp((S.vh*.9-mb.top)/(S.vh*.6),0,1);
   mats.forEach(function(m,i){var u=still?1:ease(clamp(pu*1.5-i*.16,0,1)),cl=m.querySelector('.cloth'),ro2=m.querySelector('.roll'),H=cl.offsetHeight,rh=6+12*(1-u);
@@ -276,9 +297,20 @@ function walkOn(dir){var a=stops(),y=walking&&target!=null?target:window.scrollY
 $('#fw').addEventListener('click',function(e){e.stopPropagation();walkOn(1)});$('#bk').addEventListener('click',function(e){e.stopPropagation();stepBack()});
 $('#enter').addEventListener('click',function(e){e.stopPropagation();walkOn(1)});
 /* a click or tap at the doors still walks you in; once inside, only Walk on / Back / keys / scrolling move you */
-stage.addEventListener('click',function(e){if(e.target.closest('.plate,.hit,#ctl,.bar,#dir,#sr,#map,#pal'))return;var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p<.02)walkOn(1)});
-window.addEventListener('keydown',function(e){if(look.classList.contains('on')){if(e.key=='Escape')closeLook();return}
+stage.addEventListener('click',function(e){if(e.target.closest('.plate,.hit,#ctl,.bar,#dir,#sr,#map,#pal,.edge'))return;var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p<.02){walkOn(1);return}
+  /* Tim 2026-12-01: in the Rotunda a click on the left part of the room turns left, on the right part turns right */
+  if(p>PE-.03&&p<1.02&&!fly){var fx=e.clientX/S.vw;if(fx<.36)turn(1);else if(fx>.64)turn(-1)}});
+window.addEventListener('keydown',function(e){
+  /* bug hunt 2026-12-01: leave browser shortcuts (Alt+← = Back, Ctrl/Cmd+…) alone */
+  if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+  if(look.classList.contains('on')){if(e.key=='Escape')closeLook();else if(e.key=='Tab'){var f=[].slice.call(look.querySelectorAll('a,button'));var i=f.indexOf(D.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus()}return}
+  /* a focused link or button keeps its own Enter and Space */
+  if((e.key=='Enter'||e.key==' ')&&e.target&&e.target.closest&&e.target.closest('a,button,input,textarea,select'))return;
+  /* below the walk the page scrolls with the keys like any page */
+  if(window.scrollY>$('#state').offsetTop-40)return;
   var p=(window.scrollY-walk.offsetTop)/TRAVEL,inR=p>PE-.03&&p<1.02;
+  /* bug hunt 2026-12-01: Enter in front of a painting opens its close-up (keyboard visitors had no way in) */
+  if(e.key=='Enter'&&inR&&!fly){var wk=where().k;if(wk>=0){e.preventDefault();openLook(works[wk]);return}}
   if(e.key=='ArrowLeft'){e.preventDefault();inR?turn(1):walkOn(-1)}
   else if(e.key=='ArrowRight'){e.preventDefault();inR?turn(-1):walkOn(1)}
   else if(e.key=='ArrowUp'||e.key=='Escape'||e.key=='Backspace'){e.preventDefault();stepBack()}
@@ -293,36 +325,56 @@ function where(){var p=fly?fly.pT:(walking&&target!=null?(target-walk.offsetTop)
 function flyTo(pT){var top=walk.offsetTop,g=path(pT),from=cur||{x:g[0],z:g[1],yaw:g[2],pitch:g[3]};
   var a0=Math.atan2(from.x,from.z-ZC),a1=Math.atan2(g[0],g[1]-ZC),da=((a1-a0+PI)%(2*PI)+2*PI)%(2*PI)-PI,r0=Math.hypot(from.x,from.z-ZC),r1=Math.hypot(g[0],g[1]-ZC);
   if(r0<.05)a0=a1-da*0;if(r1<.05){a1=a0;da=0}
-  var y0=from.yaw-S.tx*.08,dy=((g[2]-y0+PI)%(2*PI)+2*PI)%(2*PI)-PI;
+  var y0=from.yaw+S.tx*.08,dy=((g[2]-y0+PI)%(2*PI)+2*PI)%(2*PI)-PI;
   var dur=clamp((2600+2200*Math.abs(dy)+700*Math.abs(r1-r0))*.67,2150,5400);
   walking=null;target=null;var y=top+pT*TRAVEL;window.scrollTo(0,y);
   fly={t0:performance.now(),dur:dur,a0:a0,da:da,r0:r0,r1:r1,y0:y0,y1:y0+dy,p0:from.pitch,p1:g[3],pT:pT,y:y};S.y=y}
 function turn(dir){var w=where();if(w.k==-2){walkOn(1);return}var k=w.k==-1?(dir>0?0:5):((w.k+dir)%6+6)%6;flyTo(PS[k]);nudge()}
 function stepBack(){var w=where();if(w.k>=0){flyTo(PE);nudge()}else if(w.k==-1){if(w.p>.5){fly=null;walking=null;window.scrollTo(0,walk.offsetTop+PE*TRAVEL);S.y=window.scrollY}goTo(walk.offsetTop)}else walkOn(-1)}
 function goPainting(k){var w=where();if(w.k==-2){goTo(walk.offsetTop+PE*TRAVEL);setTimeout(function(){flyTo(PS[k])},200);return}flyTo(PS[k]);nudge()}
-var palEl=$('#pal'),tl=$('#tl'),tr=$('#tr'),bk=$('#bk'),fw=$('#fw'),guide=$('#guide'),map=$('#map'),used=0;
+var tl=$('#tl'),tr=$('#tr'),bk=$('#bk'),fw=$('#fw'),guide=$('#guide'),map=$('#map'),used=0;
 function nudge(){used++}
 var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+/* bug hunt 2026-12-01: fade a control out, then take it out of the Tab order */
+function fade(el,on){el.style.opacity=on?1:0;el.style.pointerEvents=on?'auto':'none';if(on){if(el._h){clearTimeout(el._h);el._h=0}el.style.visibility='visible'}else if(el.style.visibility!=='hidden'&&!el._h)el._h=setTimeout(function(){el._h=0;if(el.style.opacity==='0')el.style.visibility='hidden'},900)}
+/* bug hunt 2026-12-01: on phones, upright tablets and short screens the map sat on the Rotunda title and the
+   side arrows sat under the map / More rooms. Place them from the real sizes; where the title and the map would
+   overlap, the title has its moment first (2.2 s), then fades and the map comes in (seq). */
+var seq=false,roomDone=false,cAt=0,rfade=1,hudR=null;
+function placeHud(){var vw=S.vw,vh=S.vh,ph=vw<=440,short=vh<520,narrow=ph||vw/vh<1.15,sc=short?1:(ph?1.2:1.4),mt=80,mw=96*sc,lab=22*sc,
+    srE=$('#sr'),srH=srE.offsetHeight||34,el=$('#el'),er=$('#er');
+  map.style.top=mt+'px';map.style.transform='scale('+sc+')';
+  var below;if(narrow&&!short){srE.style.right=(22+mw+10)+'px';srE.style.top=(mt+mw/2-srH/2).toFixed(1)+'px';below=mt+mw+lab}   /* upright phones/tablets: beside the map */
+  else{srE.style.right='';srE.style.top=(mt+mw+lab+10)+'px';below=mt+mw+lab+10+srH}                                            /* computers, short screens: under it */
+  var eh=el.offsetHeight||(ph?96:132),ew=el.offsetWidth||64,cy=Math.max(vh/2,below+10+eh/2);
+  /* stay clear of the rooms board and the bottom buttons only where they reach the sides */
+  var lim=vh-8-eh/2;[].slice.call(D.querySelectorAll('#dir>div,#dir small,#ctl button,#guide')).forEach(function(n){var r=n.getBoundingClientRect(),sr2=stage.getBoundingClientRect();if(r.width&&(r.left-sr2.left<ew+6||r.right-sr2.left>vw-ew-6))lim=Math.min(lim,r.top-sr2.top-8-eh/2)});
+  if(cy>lim)cy=Math.max(below+6+eh/2,lim);cy=Math.min(cy,vh-8-eh/2);el.style.top=er.style.top=cy.toFixed(1)+'px';
+  /* the title box (its frame reaches 16 px above and 7% to each side) against the map */
+  var rT=room.offsetTop-16,rB=room.offsetTop+room.offsetHeight+8,rw=room.offsetWidth*1.14,rL=(vw-rw)/2,rR=rL+rw;
+  var sR=stage.getBoundingClientRect(),dR=dir.getBoundingClientRect(),dT=dR.top-sR.top,dB=dR.bottom-sR.top,dL=dR.left-sR.left,dRt=dR.right-sR.left;
+  seq=(rB>mt&&rT<mt+mw+lab&&rR>vw-22-mw-(narrow&&!short?srE.offsetWidth+10:0))||(dR.width>0&&rB>dT&&rT<dB&&rR>dL&&rL<dRt)}
 function controls(p){var inside=p>.02,inR=p>PE-.03&&p<1.02,w=where();
-  var pv=(window.scrollY-walk.offsetTop)/TRAVEL<1.03;if(palEl.style.opacity!==(pv?'1':'0')){palEl.style.opacity=pv?'1':'0';palEl.style.pointerEvents=pv?'auto':'none'}
   $('#ctl').style.display=inside?'':'none';
   tl.style.display=tr.style.display=inR?'':'none';fw.style.display=inR?'none':'';
   bk.textContent=inR?(w.k>=0?'STEP BACK':'TO THE DOORS'):'‹ BACK';
-  if(dir){if(!inR||fly)dirOpen=false;var showDir=inR&&!fly&&(w.k==-1||dirOpen),st=showDir&&w.k!=-1?'CLOSE ▴':'MORE ROOMS ▾';dir.classList.toggle('on',showDir);if(sr.textContent!=st){sr.textContent=st;sr.setAttribute('aria-expanded',showDir?'true':'false')}}
-  map.style.opacity=inR?1:0;map.style.pointerEvents=inR?'auto':'none';$('#sr').style.opacity=inR?1:0;$('#sr').style.pointerEvents=inR?'auto':'none';
+  if(dir){if(!inR||fly)dirOpen=false;var showDir=inR&&!fly&&(w.k==-1||dirOpen)&&(!seq||roomDone||w.k>=0),st=showDir&&w.k!=-1?'CLOSE ▴':'MORE ROOMS ▾';dir.classList.toggle('on',showDir);if(sr.textContent!=st){sr.textContent=st;sr.setAttribute('aria-expanded',showDir?'true':'false')}}
+  $('#el').classList.toggle('on',inR&&ok);$('#er').classList.toggle('on',inR&&ok);stage.classList.toggle('rot',inR);
+  var atC=inR&&w.k==-1&&!fly&&!walking;if(atC){if(!cAt)cAt=performance.now();if(performance.now()-cAt>2200)roomDone=true}else cAt=0;if(p<PE-.05)roomDone=false;
+  if(inR!==hudR){hudR=inR;if(inR)placeHud()}
+  var mapOn=inR&&(!seq||roomDone||w.k>=0);fade(map,mapOn);fade($('#sr'),mapOn);
   guide.style.opacity=inR?1:0;
-  guide.textContent=w.k==-1?(coarse?'Swipe or tap ‹ › to see her paintings':'Use ← → to see her paintings'):(coarse?'Swipe or tap ‹ › to turn · tap a painting to look closer':'Use ← → to turn, ↑ to step back · click a painting to look closer');
+  if(mapOn&&!map._called){map._called=1;map.classList.add('call')}
+  guide.textContent=w.k==-1?(coarse?'Swipe, scroll or tap a painting':'Scroll, use ← →, or click a painting to walk round'):(coarse?'Swipe to turn · tap it to look closer':'Scroll or ← → to turn · click the painting to look closer');
   if(inR){var dots=map.querySelectorAll('.mp'),me=map.querySelector('.me'),k=w.k;dots.forEach(function(d){d.classList.toggle('on',+d.dataset.k===k)});
     var sc=34/R,mx=cam.x*sc,mz=(cam.z-ZC)*sc;me.style.transform='translate('+mx.toFixed(1)+'px,'+mz.toFixed(1)+'px) rotate('+(-cam.yaw*180/PI).toFixed(1)+'deg)'}}
-function buildMap(){var h='<i class="ring"></i>';BAYS.forEach(function(jb,k){var a=jb*STEP,x=Math.sin(a)*34,z=Math.cos(a)*34;h+='<button class="mp" data-k="'+k+'" aria-label="'+ART[k].n+'" style="transform:translate('+x.toFixed(1)+'px,'+z.toFixed(1)+'px)"></button>'});
-  h+='<i class="win" style="transform:translate('+(Math.sin(4*STEP)*34).toFixed(1)+'px,'+(Math.cos(4*STEP)*34).toFixed(1)+'px)"></i><i class="dr"></i><button class="mc" aria-label="The centre of the room"></button><i class="me"></i>';
+function buildMap(){var h='<i class="ring"></i>';BAYS.forEach(function(jb,k){var a=jb*STEP,x=Math.sin(a)*34,z=Math.cos(a)*34;h+='<button class="mp" data-k="'+k+'" data-tip="Walk to '+ART[k].n+'" aria-label="'+ART[k].n+'" style="transform:translate('+x.toFixed(1)+'px,'+z.toFixed(1)+'px)"></button>'});
+  h+='<i class="win" style="transform:translate('+(Math.sin(4*STEP)*34).toFixed(1)+'px,'+(Math.cos(4*STEP)*34).toFixed(1)+'px)"></i><i class="dr"></i><button class="mc" data-tip="Back to the middle of the room" aria-label="The centre of the room"></button><i class="me"></i>';
   map.innerHTML=h;map.querySelectorAll('.mp').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();goPainting(+b.dataset.k)})});
   map.querySelector('.mc').addEventListener('click',function(e){e.stopPropagation();var w=where();if(w.k>=0)flyTo(PE)})}
 buildMap();
-D.querySelectorAll('#pal button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p==PAL?'true':'false');b.addEventListener('click',function(e){e.stopPropagation();setPal(b.dataset.p);
-  var t=$('#palname');t.textContent=b.getAttribute('aria-label');t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1600)})});
 window.__setPal=setPal;
-window.__where=function(){return where().k};window.__flying=function(){return !!fly};
+window.__where=function(){return where().k};window.__flying=function(){return !!fly};window.__busy=function(){return !!(fly||walking)};
 /* other rooms: the directory board (open by itself at the middle of the Rotunda), the top links and the footer links */
 var dir=$('#dir'),sr=$('#sr'),dirOpen=false;
 function leaveFor(id){var el=$('#'+id);if(!el)return;dirOpen=false;var p=(window.scrollY-walk.offsetTop)/TRAVEL;
@@ -333,19 +385,26 @@ function toPaintings(){var top=walk.offsetTop,p=(window.scrollY-top)/TRAVEL;fly=
   if(p>1||p<0){walking=null;window.scrollTo(0,top+PE*TRAVEL);S.y=window.scrollY}else if(p<PE-.03)goTo(top+PE*TRAVEL)}
 sr.addEventListener('click',function(e){e.stopPropagation();dirOpen=!dirOpen});
 D.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var g=a.dataset.go;if(g=='paintings')toPaintings();else leaveFor(g)})});
-tl.addEventListener('click',function(e){e.stopPropagation();turn(1)});tr.addEventListener('click',function(e){e.stopPropagation();turn(-1)});
+tl.addEventListener('click',function(e){e.stopPropagation();turn(1)});$('#el').addEventListener('click',function(e){e.stopPropagation();turn(1)});$('#er').addEventListener('click',function(e){e.stopPropagation();turn(-1)});tr.addEventListener('click',function(e){e.stopPropagation();turn(-1)});
 /* swipe sideways on a phone to turn; up and down still scroll */
 var sw=null;stage.addEventListener('touchstart',function(e){var t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:performance.now()}},{passive:true});
 stage.addEventListener('touchend',function(e){if(!sw)return;var t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=performance.now()-sw.t;sw=null;
-  if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy)&&dt<900&&!e.target.closest('#ctl,#map,.plate,.bar,#dir,#sr,#pal')){var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p>PE-.03&&p<1.02)turn(dx<0?-1:1)}},{passive:true});
+  if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy)&&dt<1400&&!e.target.closest('#ctl,#map,.plate,.bar,#dir,#sr,#pal')){var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p>PE-.03&&p<1.02)turn(dx<0?-1:1)}},{passive:true});
 
 var builtFor='';
-function setup(){S.vw=stage.clientWidth;S.vh=stage.clientHeight;layout();var key=VFOV+'|'+(S.vw/S.vh).toFixed(2);if(ok&&builtFor!=key){builtFor=key;build();makePlates();cur=null}if(!ok)glc.style.display='none'}
+function setup(){S.vw=stage.clientWidth;S.vh=stage.clientHeight;layout();placeHud();var key=VFOV+'|'+(S.vw/S.vh).toFixed(2);if(ok&&builtFor!=key){builtFor=key;build();makePlates();cur=null}if(!ok){glc.style.display='none';stage.classList.add('live')}}   /* no 3-D: the doorway picture stays (bug hunt 2026-12-01) */
 function loop(now){if(window.__T==null){S.t=(now-t0)/1000;S.y=window.scrollY;frameAt(true);requestAnimationFrame(loop)}}
 window.__render=function(T,Y){S.t=T;S.y=Y;frameAt(false)};window.__travel=TRAVEL;window.__cam=function(){return {x:cam.x,z:cam.z,yaw:cam.yaw}};
 window.addEventListener('resize',function(){var w=stage.clientWidth,h=stage.clientHeight;if(Math.abs(w-S.vw)>2||Math.abs(h-S.vh)>2)setup()});
 window.addEventListener('pointermove',function(e){S.tx=(e.clientX/S.vw-.5)*.9;S.ty=(e.clientY/S.vh-.5)*.9});
 window.addEventListener('deviceorientation',function(e){if(e.gamma==null)return;S.tx=clamp(e.gamma/40,-1,1)*.5;S.ty=clamp((e.beta-50)/40,-1,1)*.4});
 window.addEventListener('load',function(){if(ok){try{initGL();stage.classList.add('live')}catch(err){ok=false;console.error(err)}}setup();
-  var wait=function(){if(pending>0&&performance.now()-t0<12000){setTimeout(wait,80);return}window.__ready=true;requestAnimationFrame(loop);loadLate()};(D.fonts&&D.fonts.ready?D.fonts.ready:Promise.resolve()).then(wait)});
+  var wait=function(){if(pending>0&&performance.now()-t0<12000){setTimeout(wait,80);return}window.__ready=true;requestAnimationFrame(loop);requestAnimationFrame(function(){requestAnimationFrame(function(){D.documentElement.classList.remove('loading')})});loadLate()};(D.fonts&&D.fonts.ready?D.fonts.ready:Promise.resolve()).then(function(){placeHud();wait()})});
+/* hover labels (Tim 2026-12-01: tell people a thing can be clicked, don't leave it to be discovered) */
+var tip=D.createElement('div');tip.id='tip';D.body.appendChild(tip);
+function tipText(el){for(;el&&el!==D.body;el=el.parentNode){if(el._tip)return el._tip();if(el.dataset&&el.dataset.tip)return el.dataset.tip}return ''}
+D.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var t=tipText(e.target);if(!t){tip.classList.remove('on');return}
+  if(tip.textContent!==t)tip.textContent=t;var w=tip.offsetWidth,x=Math.min(e.clientX+18,innerWidth-w-8),y=e.clientY+22;if(y>innerHeight-50)y=e.clientY-44;
+  tip.style.transform='translate('+x+'px,'+y+'px)';tip.classList.add('on')});
+D.addEventListener('pointerdown',function(){tip.classList.remove('on')});
 })();
