@@ -224,3 +224,10 @@ a.ft{display:block}
 }
 .acct a b{display:block;font-size:13.5px}
 @media (min-width:900px){.pg{grid-template-rows:auto 1fr}.fav i{left:auto;right:-12px;top:-4px}}
+/* her story page */
+.sto{display:flex;gap:14px;align-items:flex-start}
+.sto img{width:110px;height:130px;object-fit:cover;object-position:50% 15%;border-radius:6px;flex:none}
+.sto h1{font-size:21px;font-weight:700;margin-top:2px}
+.sto p{font-size:14px;line-height:1.45;margin-top:6px;color:#333}
+.sto .ph{color:var(--mut);font-size:12.5px}
+@media (min-width:900px){.sto img{width:200px;height:240px}.sto h1{font-size:28px}.sto p{font-size:16px;max-width:40em}}

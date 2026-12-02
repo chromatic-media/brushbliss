@@ -207,3 +207,22 @@ img{display:block;max-width:100%}
 }
 .dsk{display:none}
 @media (min-width:900px){.dsk{display:flex}.mob{display:none}}
+/* her story page */
+.sback{display:inline-flex;align-items:center;gap:3px;margin:12px 12px 0;background:#fff;border-radius:20px;padding:7px 15px 7px 9px;font-weight:900;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.sback svg{width:20px;height:20px}
+.shero{margin:10px 12px 0;border-radius:16px;background:linear-gradient(120deg,#ff5a00,#ff8a1e 55%,#ffb03a);color:#fff;padding:16px;display:flex;gap:14px;align-items:center}
+.shero img{width:110px;height:130px;object-fit:cover;object-position:50% 15%;border-radius:12px;border:3px solid #fff;flex:none}
+.shero small{font-size:11px;font-weight:900;letter-spacing:.8px;opacity:.9}
+.shero h1{font-size:25px;font-weight:900;line-height:1.05;margin-top:3px}
+.shero p{font-size:13.5px;font-weight:700;margin-top:6px;line-height:1.35}
+.shero em{display:inline-block;margin-top:8px;background:rgba(255,255,255,.22);font-style:normal;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:8px}
+.sq{margin:10px 12px 0;background:#fff;border-radius:14px;overflow:hidden}
+.sq div{padding:13px 14px;border-bottom:1px solid var(--line)}
+.sq div:last-child{border:0}
+.sq b{display:block;font-size:15.5px;font-weight:900}
+.sq span{display:block;font-size:13.5px;color:#666;font-weight:600;margin-top:2px}
+.sh2{font-size:18px;font-weight:900;margin:16px 14px 0}
+.sask{margin:4px 12px 14px;background:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;gap:10px;font-size:14px}
+.sask a{margin-left:auto;background:var(--o);color:#fff;font-weight:900;border-radius:18px;padding:8px 14px;white-space:nowrap}
+@media (min-width:900px){.sback{margin:20px 0 0}.shero{margin:14px 0 0;padding:30px 40px;gap:30px}.shero img{width:200px;height:240px}.shero h1{font-size:44px}.shero p{font-size:18px;max-width:34em}
+ .sq{margin:14px 0 0;display:grid;grid-template-columns:repeat(3,1fr)}.sq div{border:0;border-right:1px solid var(--line);padding:18px}.sh2{font-size:22px;margin:26px 0 0}.story .grid{grid-template-columns:repeat(4,1fr)}.sask{margin:6px 0 30px;padding:18px}}
