@@ -27,7 +27,7 @@ var cam={x:0,y:2.7,z:6.4,yaw:0,pitch:0};
 /* room colours the visitor can pick (Tim 2026-11-30): Twilight is the default; the choice is remembered on this device */
 var PALS=['twilight'],PALT=['bay','runner','win'],PAL='twilight';
 function setPal(n){if(PALS.indexOf(n)<0)return;PAL=n;D.documentElement.setAttribute('data-pal',n);try{localStorage.setItem('bb-pal',n)}catch(e){}
-  if(ok)PALT.forEach(function(t){tex(t,'tex/pal/'+n+'/'+t+'.webp',false,true)});
+  if(ok)PALT.forEach(function(t){tex(t,'tex/pal/'+n+'/'+t+'.webp'+(t=='win'?'?k=1':''),false,true)});
   D.querySelectorAll('#pal button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p==n?'true':'false')})}
 function persp(fovy,asp,n,f){var s=1/Math.tan(fovy/2);return [s/asp,0,0,0, 0,s,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0]}
 function mul(a,b){var o=new Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){var v=0;for(var k=0;k<4;k++)v+=a[k*4+r]*b[c*4+k];o[c*4+r]=v}return o}
@@ -72,7 +72,7 @@ function wallPt(a,r,y){return [r*Math.sin(a),y,ZC+r*Math.cos(a)]}
 function build(){
   draw=[];works=[];lights=[];
   for(var ri=0;ri<8;ri++)tex('r_'+ri,'tex/r_'+ri+'.webp',false);
-  PALT.forEach(function(n){tex(n,'tex/pal/'+PAL+'/'+n+'.webp',false)});
+  PALT.forEach(function(n){tex(n,'tex/pal/'+PAL+'/'+n+'.webp'+(n=='win'?'?k=1':''),false)   /* ?k=1: the window bay is the kiosk now, a new address so nobody is shown the old picture */});
   ['attic','vault','doorwall','door_l','door_r','chandelier','boss','overdoor','arch','lunette'].forEach(function(n){tex(n,'tex/'+n+'.webp',false)});
   tex('floor','tex/floor.webp',true);
   ['frame_b','frame_l','brushes','medal','studio'].forEach(function(n){tex(n,'tex/'+n+'.webp',false)});
@@ -226,12 +226,15 @@ function path(p){var E=[0,ZC+ER*R],PK=.03+TILT,t,k,q;if(!works.length)return [0,
   t=seg(p,PS[5],1);q=bez(polar(A[5],works[5].rc),[.525*R,ZC+.175*R],E,t);return [q[0],q[1],lerp(A[5]-PI,2*PI,t),lerp(PK,EP,t)]}
 
 /* ---------------- words that ride on the scene ---------------- */
-var plates=$('#plates'),pl=[],mh=[],rh=[];
+var plates=$('#plates'),pl=[],mh=[],rh=[],ph=null,pp=null,SHOP='https://brushbliss2.brushblissstudio.com/store/',going=0;
 function makePlates(){plates.innerHTML='';
   /* Tim 2026-12-01: the yoga mats hanging in the hall are clickable too: they take you to the State Rooms (the mats) */
   /* Tim 2026-12-01: the round pictures of her work up in the band are clickable: a painting walks you to it, a mat to the State Rooms */
   rh=[0,1,2,3,4,5,6,7].map(function(k){var h=D.createElement('div');h.className='hit roundel';h.dataset.tip=k<6?'Walk to '+ART[k].n:'See her yoga mats';h.addEventListener('click',function(ev){ev.stopPropagation();if(k<6)goPainting(k);else leaveFor('state')});plates.appendChild(h);return {k:k,h:h}});
-  mh=[-1,1].map(function(s){var h=D.createElement('div');h.className='hit hallmat';h.dataset.tip='See her yoga mats';h.addEventListener('click',function(ev){ev.stopPropagation();leaveFor('state')});plates.appendChild(h);return {s:s,h:h}});pl=works.map(function(e){var h=D.createElement('div');h.className='hit';h._tip=function(){return e.bell<.05?'Walk to '+e.a.n:'Look closer at '+e.a.n};var d=D.createElement('div');d.className='plate';d.innerHTML='<b>'+e.a.n+'</b><span>'+e.a.m+' · $35</span>';plates.appendChild(h);plates.appendChild(d);
+  mh=[-1,1].map(function(s){var h=D.createElement('div');h.className='hit hallmat';h.dataset.tip='See her yoga mats';h.addEventListener('click',function(ev){ev.stopPropagation();leaveFor('state')});plates.appendChild(h);return {s:s,h:h}});/* Melissa 2026-12-03: the moon window is now a doorway into the shop: the whole opening is clickable, with a nameplate at its foot */
+  ph=D.createElement('div');ph.className='hit portal';ph.dataset.tip='Step up to the kiosk';ph.addEventListener('click',function(ev){ev.stopPropagation();enterShop()});plates.appendChild(ph);
+  pp=D.createElement('div');pp.className='plate pplate';pp.innerHTML='<b>The Shop</b><span>Step up to the kiosk \u203a</span>';pp.addEventListener('click',function(ev){ev.stopPropagation();enterShop()});plates.appendChild(pp);
+  pl=works.map(function(e){var h=D.createElement('div');h.className='hit';h._tip=function(){return e.bell<.05?'Walk to '+e.a.n:'Look closer at '+e.a.n};var d=D.createElement('div');d.className='plate';d.innerHTML='<b>'+e.a.n+'</b><span>'+e.a.m+' · $35</span>';plates.appendChild(h);plates.appendChild(d);
   [h,d].forEach(function(el){el.addEventListener('click',function(ev){ev.stopPropagation();if(el===h&&e.bell<.05){goPainting(works.indexOf(e));return}openLook(e)   /* nearby (even part-way): straight into the close-up; across the room: walk to it */})});return {e:e,d:d,h:h}})}
 var look=$('#look'),lookOn=null;
 function openLook(e){lookOn=e;$('#lookimg').src='img/'+e.a.k+'.webp';$('#lookimg').alt=e.a.n;$('#lookt').textContent=e.a.n;$('#lookp').textContent=e.a.m+' · $35 · the only one';$('#lookfr').className='fr'+(e.land?' l':'');look.classList.add('on');sizeLook();lookFrom=D.activeElement;try{$('#lookx').focus({preventScroll:true})}catch(x){}}
@@ -249,7 +252,7 @@ var fly=null;function wrapA(d){return ((d+PI)%(2*PI)+2*PI)%(2*PI)-PI}
 function frameAt(live){
   var top=walk.offsetTop,p=clamp((S.y-top)/TRAVEL,0,1),t=S.t;
   var ek=still||!live?1:.045;S.sx=(S.sx||0)+(S.tx-(S.sx||0))*ek;S.sy=(S.sy||0)+(S.ty-(S.sy||0))*ek;   /* eased look-around: no jolt when a tap or a tilt lands (Tim 2026-12-01) */
-  if(fly&&(!live||Math.abs(S.y-fly.y)>6))fly=null;   /* the visitor scrolled: hand back to the scroll */
+  if(fly&&(!live||(!fly.lock&&Math.abs(S.y-fly.y)>6)))fly=null;   /* the visitor scrolled: hand back to the scroll (not while her shop is opening on the kiosk) */
   var g=path(p),tdoor=Math.max(smooth(p/.05),(p<.01?1:0)*(still?.05:.045+.012*Math.sin(t*1.3)));
   works.forEach(function(w,k){w.bell=bell(p-PS[k])});
   var tyaw=g[2]-S.sx*.08,tpitch=g[3]+S.sy*-.06;   /* yaw grows to the left, so minus = look the way the mouse goes (Tim 2026-12-01) */
@@ -262,7 +265,7 @@ function frameAt(live){
   if(ok)render();
   intro.style.opacity=(1-smooth(p/.018)).toFixed(3);intro.style.transform='translateY('+(-p*900)+'px) scale('+(1+p*4)+')';
   hint.style.opacity=(1-smooth(p/.02)).toFixed(3);hint.style.visibility=p>.03?'hidden':'visible';controls(p);
-  var ro=smooth((p-.115)/.02)*(1-smooth((p-.185)/.012));rfade+=((seq&&roomDone?0:1)-rfade)*(still?1:.08);ro*=rfade;room.style.opacity=ro.toFixed(3);room.style.transform='translateY('+((1-ro)*20)+'px)';
+  var ro=smooth((p-.115)/.02)*(1-smooth((p-.185)/.012));rfade+=((seq&&roomDone?0:1)-rfade)*(still?1:.08);ro*=rfade;if(going)ro=0;room.style.opacity=ro.toFixed(3);room.style.transform='translateY('+((1-ro)*20)+'px)';
   var oo=smooth((p-.93)/.05);obs.style.opacity=oo.toFixed(3);obs.style.transform='translateY('+((1-oo)*20)+'px)';
   rh.forEach(function(o){var c=wallPt(o.k*STEP,R-.06,7.5),q=proj(c),t=proj([c[0],c[1]+.62,c[2]]);
     if(!ok||fly||walking||!(p>PE-.03&&p<1.02)||q.w<=0||t.w<=0){o.h.style.display='none';return}var rr=Math.abs(q.y-t.y);if(rr<10||q.x<-rr||q.x>S.vw+rr){o.h.style.display='none';return}
@@ -270,6 +273,11 @@ function frameAt(live){
   mh.forEach(function(m){var s=m.s,x=s*(HW-.08),z=ZE/2,a=proj([x,3.05+1.83,z-.61]),c=proj([x,3.05-1.83,z+.61]);
     if(!ok||fly||p<.02||p>1.02||a.w<=0||c.w<=0){m.h.style.display='none';return}var L=Math.min(a.x,c.x),T=Math.min(a.y,c.y),W=Math.abs(c.x-a.x),H=Math.abs(c.y-a.y);
     if(L>S.vw||L+W<0||W<8){m.h.style.display='none';return}m.h.style.display='block';m.h.style.transform='translate('+L.toFixed(1)+'px,'+T.toFixed(1)+'px)';m.h.style.width=W.toFixed(1)+'px';m.h.style.height=H.toFixed(1)+'px'});
+  if(ph){var pa=proj(wallPt(4.155*STEP,R-.05,5.1)),pc=proj(wallPt(3.844*STEP,R-.05,.16)),pf=proj(wallPt(4*STEP,R-.05,.16));
+    var pon=ok&&!fly&&!walking&&!going&&p>PE-.03&&p<1.02&&pa.w>0&&pc.w>0,pL=Math.min(pa.x,pc.x),pTp=Math.min(pa.y,pc.y),pW=Math.abs(pc.x-pa.x),pH=Math.abs(pc.y-pa.y);
+    if(!pon||pL>S.vw||pL+pW<0||pW<12){ph.style.display='none';pp.style.opacity=0;pp.style.pointerEvents='none'}
+    else{ph.style.display='block';ph.style.transform='translate('+pL.toFixed(1)+'px,'+pTp.toFixed(1)+'px)';ph.style.width=pW.toFixed(1)+'px';ph.style.height=pH.toFixed(1)+'px';
+      var dOn=dir&&dir.classList.contains('on');pp.style.opacity=dOn?0:1;pp.style.pointerEvents=dOn?'none':'auto';pp.style.transform='translate('+(pf.x).toFixed(1)+'px,'+(pf.y+10).toFixed(1)+'px) translateX(-50%)'}}
   pl.forEach(function(o){var e=o.e,op=ok&&!fly?smooth((e.bell-.45)/.4):0;if(op<.02){o.d.style.opacity=0;o.d.style.pointerEvents='none';
       /* Tim 2026-12-01: a painting seen from across the room is clickable too: the click walks you to it */
       var far=ok&&!fly&&!walking&&p>PE-.03&&p<1.02,c0=far&&proj(e.c);if(far&&c0.w>0&&c0.x>-40&&c0.x<S.vw+40){var t0=proj([e.c[0]-e.r[0]*e.fw/2,e.c[1]+e.fh*.5,e.c[2]-e.r[1]*e.fw/2]),b0=proj([e.c[0]+e.r[0]*e.fw/2,e.c[1]-e.fh*.5,e.c[2]+e.r[1]*e.fw/2]);
@@ -333,6 +341,59 @@ function flyTo(pT){var top=walk.offsetTop,g=path(pT),from=cur||{x:g[0],z:g[1],ya
 function turn(dir){var w=where();if(w.k==-2){walkOn(1);return}var k=w.k==-1?(dir>0?0:5):((w.k+dir)%6+6)%6;flyTo(PS[k]);nudge()}
 function stepBack(){var w=where();if(w.k>=0){flyTo(PE);nudge()}else if(w.k==-1){if(w.p>.5){fly=null;walking=null;window.scrollTo(0,walk.offsetTop+PE*TRAVEL);S.y=window.scrollY}goTo(walk.offsetTop)}else walkOn(-1)}
 function goPainting(k){var w=where();if(w.k==-2){goTo(walk.offsetTop+PE*TRAVEL);setTimeout(function(){flyTo(PS[k])},200);return}flyTo(PS[k]);nudge()}
+var shopRun=0;
+function enterShop(){if(going)return;if(!ok||!works.length||still){location.href=SHOP;return}   /* no 3-D, or reduced motion: straight to her shop */
+  going=1;walking=null;target=null;dirOpen=false;D.documentElement.classList.add('shopgo');
+  /* Tim 2026-12-03: a kiosk, not a hallway. Walk round her brushes and step up to the kiosk. Her shop's phone page then lies
+     exactly on the kiosk's screen (a live copy of the page, in an iframe), and grows out of it to fill the window; on a wide
+     screen it becomes a tall phone-shaped page, then the shop's full-width page fades in. Then the shop's own address. */
+  var DOOR=[0,ZC-R],kio=$('#kiosk'),kw=kio.querySelector('.kw'),k1=kio.querySelector('.k1'),k2=kio.querySelector('.k2'),
+    cw=kio.clientWidth,ch=kio.clientHeight,wide=cw/ch>.52,hold=false,run=++shopRun,yS=window.scrollY,
+    gone=function(){if(run!==shopRun)return true;if(hold||Math.abs(window.scrollY-yS)<=6)return false;shopRun++;going=0;D.documentElement.classList.remove('shopgo');return true};
+  k1.onload=function(){k1._ok=1};k2.onload=function(){k2._ok=1};
+  if(!k1.getAttribute('src'))k1.src=SHOP;if(wide&&!k2.getAttribute('src'))k2.src=SHOP;
+  function yawAt(a,r){var x=r*Math.sin(a),z=ZC+r*Math.cos(a);return Math.atan2(DOOR[0]-x,DOOR[1]-z)-PI}
+  function leg(a1,r1,p1,dur,then){var c=cur||{x:0,z:ZC,yaw:0,pitch:EP},a0=Math.atan2(c.x,c.z-ZC),r0=Math.hypot(c.x,c.z-ZC);if(r0<.05)a0=a1;
+    fly={t0:performance.now(),dur:dur,a0:a0,da:wrapA(a1-a0),r0:r0,r1:r1,y0:c.yaw,y1:c.yaw+wrapA(yawAt(a1,r1)-c.yaw),p0:c.pitch,p1:p1,pT:PE,y:window.scrollY};S.y=window.scrollY;
+    if(then)setTimeout(function(){if(!gone())then()},dur)}
+  /* the screen in the kiosk texture: x 860..1187, y 760..1515 of 2048 (scripts/kiosk_tex.py prints it). It shows her shop's
+     home page at phone size (412 x 915) without its 29 px "Back to the Rotunda" tab and 7.5 px off each side (kiosk_tex.py prints WIN). */
+  var SX0=860/2048,SX1=1187/2048,SY0=6.6*(1-760/2048),SY1=6.6*(1-1515/2048),IW=412,IH=915,WIN=[7.5,29,396.5,886];
+  var near=R-(SY0-SY1)/(.86*2*Math.tan(VFOV*DEG/2)),          /* close enough that the screen fills ~86 % of the view's height */
+    PC=Math.atan2((SY0+SY1)/2-2.7,R-near);                     /* and look up a touch, so the screen sits in the middle of the view */
+  /* the screen's four corners on the page (looking up at it, its top is narrower than its bottom) */
+  function corners(){var a1=4.5*STEP,sr=stage.getBoundingClientRect(),kr=kio.getBoundingClientRect();
+    return [[SX0,SY0],[SX1,SY0],[SX1,SY1],[SX0,SY1]].map(function(u){var o=proj(wallPt(a1-u[0]*STEP,R,u[1]));return [sr.left-kr.left+o.x,sr.top-kr.top+o.y]})}
+  /* the page's window w=[x,y,w,h] (in the page's own 412 x 915 pixels) laid onto the four corners q: a perspective (matrix3d) fit */
+  function lay(w,q){var sp=[[w[0],w[1]],[w[0]+w[2],w[1]],[w[0]+w[2],w[1]+w[3]],[w[0],w[1]+w[3]]],A=[],i,j,k;
+    for(i=0;i<4;i++){var x=sp[i][0],y=sp[i][1],X=q[i][0],Y=q[i][1];A.push([x,y,1,0,0,0,-X*x,-X*y,X]);A.push([0,0,0,x,y,1,-Y*x,-Y*y,Y])}
+    for(i=0;i<8;i++){var m=i;for(j=i+1;j<8;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;var t=A[i];A[i]=A[m];A[m]=t;
+      for(j=0;j<8;j++)if(j!=i){var f=A[j][i]/A[i][i];for(k=i;k<9;k++)A[j][k]-=f*A[i][k]}}
+    var h=A.map(function(r,i){return r[8]/r[i]});h.push(1);
+    kw.style.transform='matrix3d('+[h[0],h[3],0,h[6],h[1],h[4],0,h[7],0,0,1,0,h[2],h[5],0,h[8]].map(function(v){return +v.toFixed(9)}).join(',')+')';
+    kw.style.clipPath='inset('+w[1].toFixed(2)+'px '+(IW-w[0]-w[2]).toFixed(2)+'px '+(IH-w[1]-w[3]).toFixed(2)+'px '+w[0].toFixed(2)+'px)'}
+  function follow(){if(!hold)return;lay(WIN,corners());requestAnimationFrame(follow)}
+  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  function fallback(){hold=true;$('#shopveil').classList.add('on');setTimeout(function(){location.href=SHOP},900)}
+  function reveal(){leg(PI,near,PC,60000);   /* hold still while the page opens */
+    var t0=performance.now();(function wait(){if(gone())return;if(!k1._ok&&performance.now()-t0<3000){setTimeout(wait,80);return}if(!k1._ok){fallback();return}
+      hold=true;leg(PI,near,PC,60000);fly.lock=1;lay(WIN,corners());kio.classList.add('on');follow();
+      setTimeout(function(){hold=false;cw=kio.clientWidth;ch=kio.clientHeight;
+        var q0=corners(),q1,D=1050,ts=performance.now();
+        if(wide){var s=ch/IH,x0=(cw-IW*s)/2;q1=[[x0,0],[x0+IW*s,0],[x0+IW*s,ch],[x0,ch]];kio.classList.add('fill')}
+        else q1=[[0,0],[cw,0],[cw,ch],[0,ch]];
+        kio.dataset.open='1';
+        (function grow(){var t=Math.min(1,(performance.now()-ts)/D),e=ease(t),L=function(a,b){return a+(b-a)*e};
+          lay([L(WIN[0],0),L(WIN[1],0),L(WIN[2],IW),L(WIN[3],IH)],q0.map(function(c,i){return [L(c[0],q1[i][0]),L(c[1],q1[i][1])]}));
+          if(t<1){requestAnimationFrame(grow);return}
+          var tw=0;if(wide&&k2._ok){kio.classList.add('wide');tw=450}
+          setTimeout(function(){location.href=SHOP},tw+250)})()},550)})()}
+  var c=cur||{x:0,z:ZC},a0=Math.atan2(c.x,c.z-ZC),off=wrapA(a0-PI),
+    up=function(){leg(PI,near,PC,1500,reveal)},
+    front=function(){leg(PI,R*.42,.03,1200,up)};   /* square in front of the kiosk, then step up to it */
+  if(Math.abs(off)>.55*PI)leg(PI+(off<0?-1:1)*.5*PI,R*.5,.03,1300,front);else front()}
+window.__enterShop=enterShop;window.addEventListener('pageshow',function(e){if(e.persisted){shopRun++;going=0;D.documentElement.classList.remove('shopgo');$('#shopveil').classList.remove('on');
+  var k=$('#kiosk'),w=k.querySelector('.kw');k.classList.remove('on','fill','wide');delete k.dataset.open;w.style.transform='';w.style.clipPath='';fly=null}});
 var tl=$('#tl'),tr=$('#tr'),bk=$('#bk'),fw=$('#fw'),guide=$('#guide'),map=$('#map'),used=0;
 function nudge(){used++}
 var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
@@ -385,6 +446,7 @@ function leaveFor(id){var el=$('#'+id);if(!el)return;dirOpen=false;var p=(window
 function toPaintings(){var top=walk.offsetTop,p=(window.scrollY-top)/TRAVEL;fly=null;
   if(p>1||p<0){walking=null;window.scrollTo(0,top+PE*TRAVEL);S.y=window.scrollY}else if(p<PE-.03)goTo(top+PE*TRAVEL)}
 sr.addEventListener('click',function(e){e.stopPropagation();dirOpen=!dirOpen});
+D.querySelectorAll('[data-shop]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();enterShop()})});
 D.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var g=a.dataset.go;if(g=='paintings')toPaintings();else leaveFor(g)})});
 tl.addEventListener('click',function(e){e.stopPropagation();turn(1)});$('#el').addEventListener('click',function(e){e.stopPropagation();turn(1)});$('#er').addEventListener('click',function(e){e.stopPropagation();turn(-1)});tr.addEventListener('click',function(e){e.stopPropagation();turn(-1)});
 /* swipe sideways on a phone to turn; up and down still scroll */
@@ -400,7 +462,8 @@ window.addEventListener('resize',function(){var w=stage.clientWidth,h=stage.clie
 window.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;S.tx=(e.clientX/S.vw-.5)*.9;S.ty=(e.clientY/S.vh-.5)*.9});
 window.addEventListener('deviceorientation',function(e){if(e.gamma==null)return;S.tx=clamp(e.gamma/40,-1,1)*.3;S.ty=clamp((e.beta-50)/40,-1,1)*.25});
 window.addEventListener('load',function(){if(ok){try{initGL();stage.classList.add('live')}catch(err){ok=false;console.error(err)}}setup();
-  var wait=function(){if(pending>0&&performance.now()-t0<12000){setTimeout(wait,80);return}window.__ready=true;requestAnimationFrame(loop);requestAnimationFrame(function(){requestAnimationFrame(function(){D.documentElement.classList.remove('loading')})});loadLate()};(D.fonts&&D.fonts.ready?D.fonts.ready:Promise.resolve()).then(function(){placeHud();wait()})});
+  var wait=function(){if(pending>0&&performance.now()-t0<12000){setTimeout(wait,80);return}window.__ready=true;if(location.hash=='#rotunda'){window.scrollTo(0,walk.offsetTop+PE*TRAVEL);S.y=window.scrollY}   /* the shop's "Back to the Rotunda" tab lands here */
+    requestAnimationFrame(loop);requestAnimationFrame(function(){requestAnimationFrame(function(){D.documentElement.classList.remove('loading')})});loadLate()};(D.fonts&&D.fonts.ready?D.fonts.ready:Promise.resolve()).then(function(){placeHud();wait()})});
 /* hover labels (Tim 2026-12-01: tell people a thing can be clicked, don't leave it to be discovered) */
 var tip=D.createElement('div');tip.id='tip';D.body.appendChild(tip);
 function tipText(el){for(;el&&el!==D.body;el=el.parentNode){if(el._tip)return el._tip();if(el.dataset&&el.dataset.tip)return el.dataset.tip}return ''}

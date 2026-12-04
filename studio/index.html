@@ -125,6 +125,20 @@ html.loading #stage>*:not(canvas):not(#intro):not(#hint),html.loading .plate{vis
 .plate span{font-style:normal;font-weight:600;font-size:17px;color:#fbeed0}
 .hit{position:absolute;left:0;top:0;cursor:pointer;border-radius:4px;transition:box-shadow .3s}
 .hit.roundel{border-radius:50%}
+.hit.portal{border-radius:999px 999px 4px 4px}
+.hit.portal:hover{box-shadow:0 0 0 2px rgba(255,214,150,.8),0 0 40px 8px rgba(255,196,120,.5)}
+.pplate{transform-origin:50% 0}
+#shopveil{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .9s ease;background:radial-gradient(60% 60% at 50% 55%,#fff6e2,#f3d9a6 55%,#d9b47a)}
+#shopveil.on{opacity:1;pointer-events:auto}
+html.shopgo .bar,html.shopgo #ctl,html.shopgo #guide,html.shopgo #map,html.shopgo #sr,html.shopgo #dir,html.shopgo .edge,html.shopgo #plates,html.shopgo #tip{opacity:0!important;pointer-events:none!important;transition:opacity .5s ease!important}
+#kiosk{position:fixed;inset:0;z-index:61;pointer-events:none;visibility:hidden;overflow:hidden;background:rgba(232,235,235,0);transition:background-color .6s ease}
+#kiosk.on{visibility:visible;pointer-events:auto}
+#kiosk.fill{background:rgba(232,235,235,1)}
+#kiosk .kw{position:absolute;left:0;top:0;width:412px;height:915px;transform-origin:0 0}
+#kiosk .k1{display:block;width:412px;height:915px;border:0;background:#e8ebeb}
+#kiosk .k2{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .45s ease;background:#e8ebeb}
+#kiosk.wide .k2{pointer-events:auto}
+#kiosk.wide .k2{opacity:1}
 .hit:hover{box-shadow:0 0 0 2px rgba(246,220,143,.75),0 0 26px 4px rgba(246,220,143,.45)}
 /* stepping up to one painting */
 #look{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;padding:12px;background:radial-gradient(85% 75% at 50% 42%,rgba(0,0,0,0) 35%,rgba(var(--k20),.62)) ,var(--silk) center/cover no-repeat,rgb(var(--k4))}
@@ -196,7 +210,7 @@ html.loading #stage>*:not(canvas):not(#intro):not(#hint),html.loading .plate{vis
     <div id="guide"></div>
     <div id="map" aria-label="Map of the Rotunda"></div>
     <button id="sr" type="button" aria-expanded="false">MORE ROOMS ▾</button>
-    <div id="dir" role="navigation" aria-label="Other rooms"><small>OR STEP THROUGH TO</small><div><button type="button" data-go="state"><b>Yoga mats</b><i>the State Rooms ↓</i></button><button type="button" data-go="painter"><b>The painter</b><i>meet her ↓</i></button><a href="https://www.etsy.com/shop/brushblissarts"><b>Her shop</b><i>on Etsy ↗</i></a></div></div>
+    <div id="dir" role="navigation" aria-label="Other rooms"><small>OR STEP THROUGH TO</small><div><button type="button" data-go="state"><b>Yoga mats</b><i>the State Rooms ↓</i></button><button type="button" data-go="painter"><b>The painter</b><i>meet her ↓</i></button><button type="button" data-shop><b>The shop</b><i>at the kiosk ›</i></button></div></div>
     <div id="ctl"><button id="tl" type="button" aria-label="Turn left">‹ LEFT</button><button id="bk" type="button">‹ BACK</button><button id="fw" type="button">WALK ON ›</button><button id="tr" type="button" aria-label="Turn right">RIGHT ›</button></div>
   </div>
 </div>
@@ -238,7 +252,7 @@ html.loading #stage>*:not(canvas):not(#intro):not(#hint),html.loading .plate{vis
 <div id="look" role="dialog" aria-modal="true" aria-labelledby="lookt"><div class="fr" id="lookfr"><div class="in"><img id="lookimg" alt=""></div></div><h3 class="gilt" id="lookt"></h3><p id="lookp"></p>
   <div class="row"><a class="go" href="https://www.etsy.com/shop/brushblissarts">BUY ON ETSY</a><button type="button" class="back" id="lookx">STEP BACK</button></div></div>
 
-<script src="walk.js?v=28"></script>
+<script src="walk.js?v=29"></script>
 <script src="dust.js?v=1"></script>
-</body>
+<div id="shopveil" aria-hidden="true"></div><div id="kiosk" aria-hidden="true"><div class="kw"><iframe class="k1" title="Brush Bliss shop" tabindex="-1"></iframe></div><iframe class="k2" title="Brush Bliss shop" tabindex="-1"></iframe></div></body>
 </html>
