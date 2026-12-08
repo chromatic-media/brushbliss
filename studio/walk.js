@@ -454,10 +454,10 @@ sr.addEventListener('click',function(e){e.stopPropagation();dirOpen=!dirOpen});
 D.querySelectorAll('[data-shop]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();enterShop()})});
 D.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var g=a.dataset.go;if(g=='paintings')toPaintings();else leaveFor(g)})});
 tl.addEventListener('click',function(e){e.stopPropagation();turn(1)});$('#el').addEventListener('click',function(e){e.stopPropagation();turn(1)});$('#er').addEventListener('click',function(e){e.stopPropagation();turn(-1)});tr.addEventListener('click',function(e){e.stopPropagation();turn(-1)});
-/* swipe sideways on a phone to turn; up and down still scroll */
+/* swipe sideways on a phone to turn: finger to the right = turn right, like the RIGHT button (Tim 2026-12-07); up and down still scroll */
 var sw=null;stage.addEventListener('touchstart',function(e){var t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:performance.now()}},{passive:true});
 stage.addEventListener('touchend',function(e){if(!sw)return;var t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=performance.now()-sw.t;sw=null;
-  if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy)&&dt<1400&&!e.target.closest('#ctl,#map,.plate,.bar,#dir,#sr,#pal')){var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p>PE-.03&&p<1.02)turn(dx<0?-1:1)}},{passive:true});
+  if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy)&&dt<1400&&!e.target.closest('#ctl,#map,.plate,.bar,#dir,#sr,#pal')){var p=(window.scrollY-walk.offsetTop)/TRAVEL;if(p>PE-.03&&p<1.02)turn(dx>0?-1:1)}},{passive:true});
 
 var builtFor='';
 function setup(){S.vw=stage.clientWidth;S.vh=stage.clientHeight;layout();placeHud();var key=VFOV+'|'+(S.vw/S.vh).toFixed(2);if(ok&&builtFor!=key){builtFor=key;build();makePlates();cur=null}if(!ok){glc.style.display='none';stage.classList.add('live')}}   /* no 3-D: the doorway picture stays (bug hunt 2026-12-01) */
