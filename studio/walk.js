@@ -112,8 +112,13 @@ function build(){
   var BT=[.78,.74,.68,1];
   var AW=.24;quad({tex:'overdoor',gain:1.05,p:[[-hd-AW,WH,.016],[hd+AW,WH,.016],[hd+AW,DH-.07,.016],[-hd-AW,DH-.07,.016]]});
   quad({tex:'arch',gain:1.0,p:[[-hd-AW,DH,.015],[-hd,DH,.015],[-hd,0,.015],[-hd-AW,0,.015]],uv:[0,0,1,1]});quad({tex:'arch',gain:1.0,p:[[hd,DH,.015],[hd+AW,DH,.015],[hd+AW,0,.015],[hd,0,.015]],uv:[1,0,0,1]});
-  /* soft shadow where the doorcase meets the wall, so it stands out instead of looking pasted on */
-  quad({tex:'shade',mode:'a',lit:0,tint:[1,1,1,.55],p:[[-hd-AW-.35,WH,.012],[hd+AW+.35,WH,.012],[hd+AW+.35,0,.012],[-hd-AW-.35,0,.012]]});
+  /* soft shadow where the doorcase meets the wall, so it stands out instead of looking pasted on.
+     Tim 2026-12-08: it used to lie across the open doorway too, a dark veil over everything seen through the doors, so the
+     Rotunda jumped about a third brighter the moment you stepped through. Now the part over the opening lifts away as the
+     doors swing open (closed doors look exactly as before); the seams hide behind the doorcase and the overdoor. */
+  var SX=hd+AW+.35,su=function(x){return (x+SX)/(2*SX)},sv=function(y){return 1-y/WH},sq=function(xa,xb,ya,yb){return [[xa,yb,.012],[xb,yb,.012],[xb,ya,.012],[xa,ya,.012],[su(xa),sv(yb),su(xb),sv(ya)]]};
+  quads({tex:'shade',mode:'a',lit:0,tint:[1,1,1,.55],q:[sq(-SX,-hd,0,WH),sq(hd,SX,0,WH),sq(-hd,hd,DH,WH)]});
+  quad({tex:'shade',mode:'a',lit:0,tint:[1,1,1,.55],fade:function(){return 1-smooth(clamp((doorOpen-.07)/.3,0,1))},p:sq(-hd,hd,0,DH).slice(0,4),uv:sq(-hd,hd,0,DH)[4]});
   quad({tex:'door_l',gain:1.05,p:function(){var a=doorOpen*1.92,c=Math.cos(a)*hd,s=Math.sin(a)*hd;return [[-hd,DH,0],[-hd+c,DH,-s],[-hd+c,0,-s],[-hd,0,0]]}});
   quad({tex:'door_r',gain:1.05,p:function(){var a=doorOpen*1.92,c=Math.cos(a)*hd,s=Math.sin(a)*hd;var o=.018*(1-doorOpen);return [[hd-c-o,DH,-s+.004],[hd,DH,.004],[hd,0,.004],[hd-c-o,0,-s+.004]]}});ZONE='i';
 
